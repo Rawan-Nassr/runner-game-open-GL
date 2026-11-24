@@ -6,6 +6,7 @@
 #include "systems/InputHandler.h"
 #include "systems/SceneryManager.h"
 #include "systems/SpawnManager.h"
+#include "ui/UiRenderer.h"
 #include "world/Player.h"
 #include "world/Sky.h"
 #include "world/Track.h"
@@ -29,6 +30,7 @@ private:
     void enterGameOver();
     void restart();
     void updatePlayingTitle();
+    void updateGameOverTitle();
 
     // Member order is important: the window creates the OpenGL context before GPU
     // objects are constructed, and it is destroyed after those objects release
@@ -37,6 +39,7 @@ private:
     InputHandler input_;
     Shader shader_;
     Sky sky_;
+    UiRenderer uiRenderer_;
     Player player_;
     Camera camera_;
     Track track_;

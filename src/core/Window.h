@@ -22,6 +22,8 @@ public:
 
     [[nodiscard]] bool shouldClose() const;
     [[nodiscard]] float aspectRatio() const;
+    [[nodiscard]] int framebufferWidth() const;
+    [[nodiscard]] int framebufferHeight() const;
     void setTitle(const std::string& title);
     void swapBuffers();
     void pollEvents();

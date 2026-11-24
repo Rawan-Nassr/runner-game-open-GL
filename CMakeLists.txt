@@ -149,6 +149,7 @@ add_executable(runner_game
     src/systems/InputHandler.cpp
     src/systems/SceneryManager.cpp
     src/systems/SpawnManager.cpp
+    src/ui/UiRenderer.cpp
     src/world/Coin.cpp
     src/world/Decoration.cpp
     src/world/Obstacle.cpp
