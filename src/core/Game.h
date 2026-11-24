@@ -3,6 +3,7 @@
 #include "core/Window.h"
 #include "graphics/Camera.h"
 #include "graphics/Shader.h"
+#include "systems/InputHandler.h"
 #include "world/Player.h"
 #include "world/Track.h"
 
@@ -17,6 +18,7 @@ private:
     // objects are constructed, and it is destroyed after those objects release
     // their resources.
     Window window_;
+    InputHandler input_;
     Shader shader_;
     Player player_;
     Camera camera_;

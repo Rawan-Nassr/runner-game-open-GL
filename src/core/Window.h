@@ -5,6 +5,7 @@
 // A forward declaration hides GLFW's full header from users of Window. This keeps
 // third-party details at the boundary and reduces unnecessary recompilation.
 struct GLFWwindow;
+class InputHandler;
 
 class Window final
 {
@@ -26,6 +27,10 @@ public:
     void pollEvents();
 
 private:
+    // InputHandler needs the native handle to query GLFW key state. Friendship keeps
+    // that handle private from the rest of the application.
+    friend class InputHandler;
+
     GLFWwindow* handle_ = nullptr;
     bool glfwInitialized_ = false;
     int framebufferWidth_ = 1;

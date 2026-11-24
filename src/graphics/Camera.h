@@ -12,6 +12,7 @@ public:
     [[nodiscard]] glm::mat4 getProjectionMatrix(float aspectRatio) const;
 
     void setPosition(const glm::vec3& position);
+    void updateRoll(float targetRollDegrees, float deltaTime);
 
 private:
     glm::vec3 position_;
@@ -21,5 +22,6 @@ private:
     // adding input behavior now.
     float yawOffset_ = 0.0F;
     float pitchOffset_ = 0.0F;
+    float rollDegrees_ = 0.0F;
 };
 

@@ -2,8 +2,9 @@
 
 Phase 0 established the application shell, and Phase 1 verified the rendering path
 with a temporary cube. Phase 2 replaces that test cube with a first-person camera
-and a repeated three-lane road. Phase 3 adds forward movement only. There is still
-no lane switching, jumping, sliding, obstacles, collision, or scoring system.
+and a repeated three-lane road. Phase 3 adds forward movement, and Phase 4 adds
+smooth left and right lane switching. There is still no jumping, sliding, obstacles,
+collision, or scoring system.
 
 ## Why these libraries?
 
@@ -108,4 +109,29 @@ player and the remaining visible segments ahead makes the road cover the complet
 view. The segment-index calculation advances with the Phase 3 player distance,
 creating an endless road without storing infinite geometry. Alternating road shades
 make the segment boundaries visible.
+
+## Phase 4 lane interpolation
+
+Linear interpolation, usually called **lerp**, finds a value between a start and an
+end. The formula is `start + (end - start) * progress`. For example, lerping from 0
+to 10 with progress `0.25` gives `2.5`.
+
+**Smoothstep** changes linear progress with `p * p * (3 - 2 * p)`. At progress
+`0.25`, smoothstep produces `0.15625`, so the same 0-to-10 movement is only at
+`1.5625`. At progress `0.5`, both produce `5`. Smoothstep advances slowly near the
+start and end and faster in the middle, which removes abrupt lateral starts and
+stops.
+
+The player interpolates from the current lateral position toward a target lane
+center instead of teleporting. This makes a lane switch readable and comfortable in
+first person. If the direction changes during a switch, the new interpolation starts
+from the current position, so no sideways jump occurs.
+
+## Phase 4 input edges
+
+`isKeyDown` remains true on every frame while a key is held. At 60 frames per second,
+using it for lane changes could request many switches from one press.
+`wasKeyPressed` is true only on the frame that changes from released to pressed, so
+one physical press requests exactly one lane change. Holding the key does not repeat
+the action.
 

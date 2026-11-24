@@ -3,6 +3,8 @@
 #include "core/Config.h"
 
 #include <glad/gl.h>
+#define GLFW_INCLUDE_NONE
+#include <GLFW/glfw3.h>
 #include <glm/vec3.hpp>
 
 #include <algorithm>
@@ -10,8 +12,25 @@
 #include <iomanip>
 #include <sstream>
 
+namespace
+{
+const char* laneName(const int lane)
+{
+    switch (lane)
+    {
+    case 0:
+        return "left";
+    case 2:
+        return "right";
+    default:
+        return "middle";
+    }
+}
+} // namespace
+
 Game::Game()
     : window_(Config::windowWidth, Config::windowHeight, Config::windowTitle),
+      input_(window_),
       shader_("shaders/basic.vert", "shaders/basic.frag"),
       player_(),
       camera_(glm::vec3(
@@ -21,7 +40,7 @@ Game::Game()
       track_()
 {
     // Depth testing keeps farther track geometry from overwriting nearer geometry.
-    // It remains necessary even though the Phase 2 track is made from flat planes.
+    // It remains necessary even though the track is made from flat planes.
     glEnable(GL_DEPTH_TEST);
 }
 
@@ -37,6 +56,15 @@ void Game::run()
 
     while (!window_.shouldClose())
     {
+        // Polling first gives InputHandler the newest GLFW state. Taking exactly one
+        // snapshot after the poll makes pressed edges consistent for this frame.
+        window_.pollEvents();
+        input_.update();
+        if (window_.shouldClose())
+        {
+            break;
+        }
+
         const auto currentFrameTime = Clock::now();
         const std::chrono::duration<float> frameDuration =
             currentFrameTime - previousFrameTime;
@@ -45,10 +73,31 @@ void Game::run()
         const float deltaTime = std::min(frameDuration.count(), 0.05F);
         previousFrameTime = currentFrameTime;
 
+        const bool moveLeftPressed =
+            input_.wasKeyPressed(GLFW_KEY_A) ||
+            input_.wasKeyPressed(GLFW_KEY_LEFT);
+        const bool moveRightPressed =
+            input_.wasKeyPressed(GLFW_KEY_D) ||
+            input_.wasKeyPressed(GLFW_KEY_RIGHT);
+
+        // Opposite keys pressed on the same frame cancel each other instead of
+        // making input order choose a surprising direction.
+        if (moveLeftPressed && !moveRightPressed)
+        {
+            player_.moveLeft();
+        }
+        else if (moveRightPressed && !moveLeftPressed)
+        {
+            player_.moveRight();
+        }
+
         player_.update(deltaTime);
         camera_.setPosition(
             player_.getPosition() +
             glm::vec3(0.0F, Config::cameraEyeHeight, 0.0F));
+        camera_.updateRoll(
+            player_.getLaneChangeDirection() * 2.0F,
+            deltaTime);
 
         titleUpdateTimer += deltaTime;
         if (titleUpdateTimer >= 0.25F)
@@ -60,12 +109,13 @@ void Game::run()
                   << Config::windowTitle
                   << " | Time: " << player_.getElapsedTime() << " s"
                   << " | Speed: " << player_.getSpeed()
-                  << " | Distance: " << player_.getDistance();
+                  << " | Distance: " << player_.getDistance()
+                  << " | Lane: " << laneName(player_.getCurrentLane());
             window_.setTitle(title.str());
             titleUpdateTimer = 0.0F;
         }
 
-        // The light sky blue is a temporary background for the untextured Phase 3
+        // The light sky blue is a temporary background for the untextured Phase 4
         // track. No sky geometry or environment system is introduced yet.
         glClearColor(0.53F, 0.78F, 0.95F, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -80,7 +130,6 @@ void Game::run()
         track_.draw(shader_, player_.getDistance());
 
         window_.swapBuffers();
-        window_.pollEvents();
     }
 }
 
