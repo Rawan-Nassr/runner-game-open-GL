@@ -6,7 +6,25 @@ struct Config final
 {
     static constexpr int windowWidth = 1280;
     static constexpr int windowHeight = 720;
-    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 1";
+    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 2";
+
+    static constexpr int laneCount = 3;
+    static constexpr float laneWidth = 2.0F;
+    static constexpr float cameraEyeHeight = 1.6F;
+    static constexpr float fovDegrees = 70.0F;
+    static constexpr float nearPlane = 0.1F;
+    static constexpr float farPlane = 200.0F;
+    static constexpr float trackSegmentLength = 10.0F;
+    static constexpr int visibleSegments = 20;
+
+    // Lane indices increase from left to right. Centering the index range around
+    // zero guarantees that lane 1 is at x = 0 for the required three-lane track.
+    static constexpr float laneCenterX(const int laneIndex)
+    {
+        return (static_cast<float>(laneIndex) -
+                static_cast<float>(laneCount - 1) * 0.5F) *
+               laneWidth;
+    }
 
     // These values are placeholders for a later movement phase. They document the
     // intended formula v = a*t*(1 + sin(b*t)) without implementing movement early.

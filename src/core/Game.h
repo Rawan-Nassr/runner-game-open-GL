@@ -1,8 +1,9 @@
 #pragma once
 
 #include "core/Window.h"
-#include "graphics/Mesh.h"
+#include "graphics/Camera.h"
 #include "graphics/Shader.h"
+#include "world/Track.h"
 
 class Game final
 {
@@ -16,6 +17,7 @@ private:
     // their resources.
     Window window_;
     Shader shader_;
-    Mesh cube_;
+    Camera camera_;
+    Track track_;
 };
 

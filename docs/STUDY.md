@@ -1,8 +1,9 @@
 # Project Study Notes
 
-Phase 0 established the application shell. Phase 1 adds only the shader, mesh, and
-temporary rotating cube needed to verify the basic 3D rendering path. There is still
-no runner, lane logic, collision, or scoring system.
+Phase 0 established the application shell, and Phase 1 verified the rendering path
+with a temporary cube. Phase 2 replaces that test cube with a first-person camera
+and a repeated three-lane road. There is still no movement, lane switching,
+obstacles, collision, or scoring system.
 
 ## Why these libraries?
 
@@ -65,4 +66,28 @@ A **VBO** stores vertex attributes such as position, normal, and color on the GP
 An **EBO** stores indices so triangles can refer to vertices without repeating all
 their attributes. A **VAO** records how those buffers and attributes are connected,
 which lets drawing restore the complete mesh input layout with one binding.
+
+## Phase 2 first-person camera
+
+The **view matrix** converts world coordinates into camera coordinates. `glm::lookAt`
+builds that matrix from the camera position, a point in the viewing direction, and
+an up direction. With zero yaw and pitch offsets, the camera looks along negative Z,
+which is also the road's forward direction.
+
+The camera sits at `cameraEyeHeight` because a first-person view should represent the
+player's eyes rather than the player's feet or the center of the road. This makes the
+horizon and visible road surface feel natural even before a player model exists.
+
+The **field of view**, or FOV, is the vertical angle visible through the perspective
+projection. A larger FOV shows more of the scene but makes objects near the edges look
+more stretched. Phase 2 uses 70 degrees and recalculates the projection with the
+framebuffer aspect ratio whenever the window size changes.
+
+## Phase 2 repeated road
+
+The road is divided into equal-length segments. Drawing one segment behind the
+player and the remaining visible segments ahead makes the road cover the complete
+view. When movement is added in a later phase, the same segment-index calculation
+can advance with the player, creating an endless road without storing infinite
+geometry. Alternating road shades make the segment boundaries visible.
 

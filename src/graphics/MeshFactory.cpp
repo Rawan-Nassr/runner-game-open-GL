@@ -57,3 +57,23 @@ Mesh MeshFactory::createCube()
     return Mesh(vertices, indices);
 }
 
+Mesh MeshFactory::createPlane(const glm::vec3& color)
+{
+    // A unit plane in the XZ plane can become a road, line, or grass strip through
+    // model-matrix translation and scaling. Reusing one shape avoids duplicate mesh
+    // construction code for every flat track component.
+    const std::vector<Vertex> vertices = {
+        {{-0.5F, 0.0F, -0.5F}, {0.0F, 1.0F, 0.0F}, color},
+        {{0.5F, 0.0F, -0.5F}, {0.0F, 1.0F, 0.0F}, color},
+        {{0.5F, 0.0F, 0.5F}, {0.0F, 1.0F, 0.0F}, color},
+        {{-0.5F, 0.0F, 0.5F}, {0.0F, 1.0F, 0.0F}, color},
+    };
+
+    const std::vector<unsigned int> indices = {
+        0, 2, 1,
+        2, 0, 3,
+    };
+
+    return Mesh(vertices, indices);
+}
+

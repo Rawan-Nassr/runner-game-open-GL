@@ -18,11 +18,14 @@ public:
     Window& operator=(Window&&) = delete;
 
     [[nodiscard]] bool shouldClose() const;
+    [[nodiscard]] float aspectRatio() const;
     void swapBuffers();
     void pollEvents();
 
 private:
     GLFWwindow* handle_ = nullptr;
     bool glfwInitialized_ = false;
+    int framebufferWidth_ = 1;
+    int framebufferHeight_ = 1;
 };
 

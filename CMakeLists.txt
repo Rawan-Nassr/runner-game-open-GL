@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(
     RunnerGame
     VERSION 0.1.0
-    DESCRIPTION "Phase 1 scaffold for a three-lane OpenGL endless runner"
+    DESCRIPTION "Phase 2 scaffold for a three-lane OpenGL endless runner"
     LANGUAGES C CXX
 )
 
@@ -140,9 +140,11 @@ add_executable(runner_game
     src/core/Config.cpp
     src/core/Game.cpp
     src/core/Window.cpp
+    src/graphics/Camera.cpp
     src/graphics/Mesh.cpp
     src/graphics/MeshFactory.cpp
     src/graphics/Shader.cpp
+    src/world/Track.cpp
 )
 
 target_include_directories(runner_game PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")

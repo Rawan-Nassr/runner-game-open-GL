@@ -50,6 +50,28 @@ Window::Window(const int width, const int height, const char* const title)
     // V-sync avoids an unbounded empty-loop frame rate during this early phase.
     glfwSwapInterval(1);
 
+    // Framebuffer dimensions can differ from logical window dimensions on high-DPI
+    // displays. Tracking the framebuffer keeps both the viewport and projection
+    // aspect ratio correct for the pixels OpenGL actually renders.
+    glfwSetWindowUserPointer(handle_, this);
+    glfwGetFramebufferSize(handle_, &framebufferWidth_, &framebufferHeight_);
+    glViewport(0, 0, framebufferWidth_, framebufferHeight_);
+    glfwSetFramebufferSizeCallback(
+        handle_,
+        [](GLFWwindow* window, const int width, const int height)
+        {
+            auto* const owner = static_cast<Window*>(glfwGetWindowUserPointer(window));
+            if (owner != nullptr)
+            {
+                owner->framebufferWidth_ = width;
+                owner->framebufferHeight_ = height;
+            }
+
+            // OpenGL does not update its viewport automatically when GLFW reports a
+            // resize, so the callback must keep the drawable area synchronized.
+            glViewport(0, 0, width, height);
+        });
+
     // A callback handles the key as an event and keeps input policy close to the
     // owned native window. No global Game pointer or input system is needed yet.
     glfwSetKeyCallback(
@@ -84,6 +106,19 @@ Window::~Window()
 bool Window::shouldClose() const
 {
     return glfwWindowShouldClose(handle_) == GLFW_TRUE;
+}
+
+float Window::aspectRatio() const
+{
+    // A minimized window can report a zero-sized framebuffer. Returning a neutral
+    // aspect ratio avoids division by zero until the window is restored.
+    if (framebufferWidth_ <= 0 || framebufferHeight_ <= 0)
+    {
+        return 1.0F;
+    }
+
+    return static_cast<float>(framebufferWidth_) /
+           static_cast<float>(framebufferHeight_);
 }
 
 void Window::swapBuffers()
