@@ -1,0 +1,14 @@
+# CMake outputs and the repository-local verification tool are generated files,
+# not project source. Any developer can recreate them from CMakeLists.txt.
+/build/
+/deps/
+/.tools/
+
+# Common editor and operating-system noise should not enter assignment commits.
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+

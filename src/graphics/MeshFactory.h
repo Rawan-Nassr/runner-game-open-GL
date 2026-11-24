@@ -1,0 +1,12 @@
+#pragma once
+
+#include "graphics/Mesh.h"
+
+class MeshFactory final
+{
+public:
+    // The factory owns no state; it only keeps reusable mesh construction data out
+    // of Game so the render loop remains easy to read.
+    static Mesh createCube();
+};
+
