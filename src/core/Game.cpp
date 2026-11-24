@@ -105,7 +105,7 @@ void Game::run()
         }
 
         const bool jumpPressed =
-            input_.wasKeyPressed(GLFW_KEY_SPACE) ||
+            input_.wasKeyPressed(GLFW_KEY_W) ||
             input_.wasKeyPressed(GLFW_KEY_UP);
         const bool slidePressed =
             input_.wasKeyPressed(GLFW_KEY_S) ||
