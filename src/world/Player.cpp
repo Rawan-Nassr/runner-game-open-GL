@@ -218,6 +218,21 @@ float Player::getBodyBottom() const
     return verticalOffset_;
 }
 
+Bounds Player::getBounds() const
+{
+    constexpr float halfWidth = 0.3F;
+    constexpr float halfDepth = 0.3F;
+    const glm::vec3 position = getPosition();
+    const float bottom = getBodyBottom();
+
+    return Bounds{
+        glm::vec3(position.x - halfWidth, bottom, position.z - halfDepth),
+        glm::vec3(
+            position.x + halfWidth,
+            bottom + getBodyHeight(),
+            position.z + halfDepth)};
+}
+
 PlayerState Player::getState() const
 {
     return state_;

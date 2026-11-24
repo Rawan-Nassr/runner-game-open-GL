@@ -4,6 +4,7 @@
 #include "graphics/Camera.h"
 #include "graphics/Shader.h"
 #include "systems/InputHandler.h"
+#include "systems/SpawnManager.h"
 #include "world/Player.h"
 #include "world/Track.h"
 
@@ -23,5 +24,6 @@ private:
     Player player_;
     Camera camera_;
     Track track_;
+    SpawnManager spawnManager_;
 };
 

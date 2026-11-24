@@ -9,5 +9,6 @@ public:
     // of Game so the render loop remains easy to read.
     static Mesh createCube();
     static Mesh createPlane(const glm::vec3& color);
+    static Mesh createBox(const glm::vec3& color);
 };
 

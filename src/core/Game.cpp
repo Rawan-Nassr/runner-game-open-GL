@@ -1,6 +1,7 @@
 #include "core/Game.h"
 
 #include "core/Config.h"
+#include "systems/Collision.h"
 
 #include <glad/gl.h>
 #define GLFW_INCLUDE_NONE
@@ -50,7 +51,8 @@ Game::Game()
           Config::laneCenterX(1),
           Config::cameraEyeHeight,
           0.0F)),
-      track_()
+      track_(),
+      spawnManager_()
 {
     // Depth testing keeps farther track geometry from overwriting nearer geometry.
     // It remains necessary even though the track is made from flat planes.
@@ -66,6 +68,7 @@ void Game::run()
     // operating system every rendered frame.
     auto previousFrameTime = Clock::now();
     float titleUpdateTimer = 0.25F;
+    bool previousHit = false;
 
     while (!window_.shouldClose())
     {
@@ -134,11 +137,28 @@ void Game::run()
             player_.getLaneChangeDirection() * 2.0F,
             deltaTime);
 
+        spawnManager_.update(playerPosition.z);
+
+        // Phase 6 detects overlaps only for visual debugging. It deliberately does
+        // not stop, reset, damage, or otherwise change the running game.
+        bool playerHit = false;
+        const Bounds playerBounds = player_.getBounds();
+        for (const std::unique_ptr<Obstacle>& obstacle :
+             spawnManager_.getObstacles())
+        {
+            if (Collision::aabbOverlap(playerBounds, obstacle->getBounds()))
+            {
+                playerHit = true;
+                break;
+            }
+        }
+
         titleUpdateTimer += deltaTime;
-        if (titleUpdateTimer >= 0.25F)
+        if (titleUpdateTimer >= 0.25F || playerHit != previousHit)
         {
             // Four updates per second keep the values readable while avoiding the
-            // unnecessary platform work of changing the title every frame.
+            // unnecessary platform work of changing the title every frame. A HIT
+            // transition updates immediately so a brief overlap cannot be missed.
             std::ostringstream title;
             title << std::fixed << std::setprecision(2)
                   << Config::windowTitle
@@ -147,8 +167,13 @@ void Game::run()
                   << " | Distance: " << player_.getDistance()
                   << " | Lane: " << laneName(player_.getCurrentLane())
                   << " | State: " << playerStateName(player_.getState());
+            if (playerHit)
+            {
+                title << " | HIT";
+            }
             window_.setTitle(title.str());
             titleUpdateTimer = 0.0F;
+            previousHit = playerHit;
         }
 
         // The light sky blue is a temporary background for the untextured Phase 5
@@ -164,6 +189,7 @@ void Game::run()
         shader_.setVec3("lightDirection", glm::vec3(-0.5F, -1.0F, -0.3F));
         shader_.setFloat("ambientStrength", 0.35F);
         track_.draw(shader_, player_.getDistance());
+        spawnManager_.draw(shader_);
 
         window_.swapBuffers();
     }

@@ -77,3 +77,52 @@ Mesh MeshFactory::createPlane(const glm::vec3& color)
     return Mesh(vertices, indices);
 }
 
+Mesh MeshFactory::createBox(const glm::vec3& color)
+{
+    // A box uses four vertices per face so every face keeps a sharp normal. The
+    // obstacle classes scale this unit box instead of allocating custom geometry for
+    // every required width, height, and depth.
+    const std::vector<Vertex> vertices = {
+        {{-0.5F, -0.5F, 0.5F}, {0.0F, 0.0F, 1.0F}, color},
+        {{0.5F, -0.5F, 0.5F}, {0.0F, 0.0F, 1.0F}, color},
+        {{0.5F, 0.5F, 0.5F}, {0.0F, 0.0F, 1.0F}, color},
+        {{-0.5F, 0.5F, 0.5F}, {0.0F, 0.0F, 1.0F}, color},
+
+        {{0.5F, -0.5F, -0.5F}, {0.0F, 0.0F, -1.0F}, color},
+        {{-0.5F, -0.5F, -0.5F}, {0.0F, 0.0F, -1.0F}, color},
+        {{-0.5F, 0.5F, -0.5F}, {0.0F, 0.0F, -1.0F}, color},
+        {{0.5F, 0.5F, -0.5F}, {0.0F, 0.0F, -1.0F}, color},
+
+        {{-0.5F, -0.5F, -0.5F}, {-1.0F, 0.0F, 0.0F}, color},
+        {{-0.5F, -0.5F, 0.5F}, {-1.0F, 0.0F, 0.0F}, color},
+        {{-0.5F, 0.5F, 0.5F}, {-1.0F, 0.0F, 0.0F}, color},
+        {{-0.5F, 0.5F, -0.5F}, {-1.0F, 0.0F, 0.0F}, color},
+
+        {{0.5F, -0.5F, 0.5F}, {1.0F, 0.0F, 0.0F}, color},
+        {{0.5F, -0.5F, -0.5F}, {1.0F, 0.0F, 0.0F}, color},
+        {{0.5F, 0.5F, -0.5F}, {1.0F, 0.0F, 0.0F}, color},
+        {{0.5F, 0.5F, 0.5F}, {1.0F, 0.0F, 0.0F}, color},
+
+        {{-0.5F, 0.5F, 0.5F}, {0.0F, 1.0F, 0.0F}, color},
+        {{0.5F, 0.5F, 0.5F}, {0.0F, 1.0F, 0.0F}, color},
+        {{0.5F, 0.5F, -0.5F}, {0.0F, 1.0F, 0.0F}, color},
+        {{-0.5F, 0.5F, -0.5F}, {0.0F, 1.0F, 0.0F}, color},
+
+        {{-0.5F, -0.5F, -0.5F}, {0.0F, -1.0F, 0.0F}, color},
+        {{0.5F, -0.5F, -0.5F}, {0.0F, -1.0F, 0.0F}, color},
+        {{0.5F, -0.5F, 0.5F}, {0.0F, -1.0F, 0.0F}, color},
+        {{-0.5F, -0.5F, 0.5F}, {0.0F, -1.0F, 0.0F}, color},
+    };
+
+    const std::vector<unsigned int> indices = {
+        0, 1, 2, 2, 3, 0,
+        4, 5, 6, 6, 7, 4,
+        8, 9, 10, 10, 11, 8,
+        12, 13, 14, 14, 15, 12,
+        16, 17, 18, 18, 19, 16,
+        20, 21, 22, 22, 23, 20,
+    };
+
+    return Mesh(vertices, indices);
+}
+

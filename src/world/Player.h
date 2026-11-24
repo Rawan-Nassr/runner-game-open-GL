@@ -1,5 +1,7 @@
 #pragma once
 
+#include "systems/Collision.h"
+
 #include <glm/vec3.hpp>
 
 enum class PlayerState
@@ -30,6 +32,7 @@ public:
     [[nodiscard]] float getEyeHeight() const;
     [[nodiscard]] float getBodyHeight() const;
     [[nodiscard]] float getBodyBottom() const;
+    [[nodiscard]] Bounds getBounds() const;
     [[nodiscard]] PlayerState getState() const;
 
 private:

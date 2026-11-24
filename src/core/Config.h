@@ -6,7 +6,7 @@ struct Config final
 {
     static constexpr int windowWidth = 1280;
     static constexpr int windowHeight = 720;
-    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 5";
+    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 6";
 
     static constexpr int laneCount = 3;
     static constexpr float laneWidth = 2.0F;
@@ -36,6 +36,23 @@ struct Config final
     // player. Phase 6 can combine them with the player's body bottom position.
     static constexpr float standingBodyHeight = 1.8F;
     static constexpr float slidingBodyHeight = 0.8F;
+
+    // Rows are created within this forward range and removed after passing this
+    // distance behind the player. Keeping only nearby rows bounds memory and draw
+    // work even though the run can continue indefinitely.
+    static constexpr float spawnDistanceAhead = 80.0F;
+    static constexpr float despawnDistanceBehind = 10.0F;
+
+    // Row gaps vary within this range. The first row starts farther ahead so the
+    // player has time to see the first obstacle after the game begins.
+    static constexpr float minRowGap = 18.0F;
+    static constexpr float maxRowGap = 30.0F;
+    static constexpr float firstRowDistance = 40.0F;
+
+    // A fixed seed reproduces the same rows for debugging. Set this option to false
+    // to seed from the operating system and receive a different sequence each run.
+    static constexpr bool useFixedSpawnSeed = true;
+    static constexpr unsigned int spawnRandomSeed = 1337U;
 
     // Lane indices increase from left to right. Centering the index range around
     // zero guarantees that lane 1 is at x = 0 for the required three-lane track.

@@ -3,8 +3,9 @@
 Phase 0 established the application shell, and Phase 1 verified the rendering path
 with a temporary cube. Phase 2 replaces that test cube with a first-person camera
 and a repeated three-lane road. Phase 3 adds forward movement, and Phase 4 adds
-smooth left and right lane switching. Phase 5 adds jumping and sliding. There are
-still no obstacles, coins, collision responses, or scoring systems.
+smooth left and right lane switching. Phase 5 adds jumping and sliding. Phase 6 adds
+obstacle spawning and overlap detection for debugging. There are still no coins,
+collision responses, game-over flow, or scoring systems.
 
 ## Why these libraries?
 
@@ -164,4 +165,35 @@ Several independent flags such as `isJumping`, `isSliding`, and `isRunning` coul
 accidentally become true together and create contradictory behavior. One enum cannot
 represent those invalid combinations, which keeps updates and future collision
 bounds easier to reason about.
+
+## Phase 6 AABB overlap
+
+An axis-aligned bounding box, or **AABB**, stores minimum and maximum coordinates on
+the X, Y, and Z axes. Two boxes overlap only if their numeric ranges overlap on all
+three axes. For example, a player X range of `[-0.3, 0.3]` overlaps an obstacle X
+range of `[-0.8, 0.8]`. If their Y and Z ranges also overlap, the complete boxes
+collide. If the player's maximum Z were `-10.5` and the obstacle's minimum Z were
+`-10.0`, there would be a gap on Z and therefore no collision.
+
+Phase 6 uses overlap only to show `HIT` in the title. It does not stop the run or
+apply a gameplay consequence.
+
+## Fair rows and cleanup
+
+Each generated row occupies one or two unique lanes. Because the track has three
+lanes, at least one lane is always free. This guarantee prevents the random generator
+from producing an unavoidable wall and keeps every row fair with the controls that
+currently exist.
+
+Obstacles behind the player can no longer be seen or reached. Despawning them avoids
+keeping old meshes and collision boxes forever, so memory use and per-frame drawing
+remain bounded during an endless run.
+
+## Seeded pseudo-random generation
+
+A pseudo-random generator produces a sequence of values from an initial **seed**.
+Using the same seed produces the same row gaps, occupied lanes, and obstacle types,
+which makes a bug reproducible during debugging. Changing the seed produces a
+different deterministic sequence. The configuration can also use an operating-system
+seed when a different sequence is preferred on every run.
 
