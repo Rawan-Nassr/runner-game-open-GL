@@ -3,8 +3,8 @@
 Phase 0 established the application shell, and Phase 1 verified the rendering path
 with a temporary cube. Phase 2 replaces that test cube with a first-person camera
 and a repeated three-lane road. Phase 3 adds forward movement, and Phase 4 adds
-smooth left and right lane switching. There is still no jumping, sliding, obstacles,
-collision, or scoring system.
+smooth left and right lane switching. Phase 5 adds jumping and sliding. There are
+still no obstacles, coins, collision responses, or scoring systems.
 
 ## Why these libraries?
 
@@ -134,4 +134,34 @@ using it for lane changes could request many switches from one press.
 `wasKeyPressed` is true only on the frame that changes from released to pressed, so
 one physical press requests exactly one lane change. Holding the key does not repeat
 the action.
+
+## Phase 5 projectile motion
+
+A jump begins with an upward velocity `v0`. Gravity subtracts downward speed as time
+passes, described by `v = v0 - g * t`. The game applies the same idea in small frame
+steps: it first subtracts `gravity * deltaTime` from vertical velocity and then adds
+`verticalVelocity * deltaTime` to height. In short form, the position update is
+`y = y0 + v * dt`.
+
+At the top of the jump, vertical velocity has fallen to zero. Combining that fact
+with the constant-gravity motion equations gives:
+
+```text
+maxHeight = jumpVelocity^2 / (2 * gravity)
+```
+
+With a jump velocity of 7 and gravity of 20, the theoretical maximum height is
+`49 / 40`, or `1.225` world units above the road. Numerical frame steps produce a
+close approximation, and landing clamps small below-ground overshoot back to zero.
+
+## Phase 5 player states
+
+`PlayerState` allows exactly one of `Running`, `Jumping`, or `Sliding` at a time. A
+state machine makes allowed transitions explicit: jumping and sliding can start only
+from Running, and each action returns to Running when it finishes.
+
+Several independent flags such as `isJumping`, `isSliding`, and `isRunning` could
+accidentally become true together and create contradictory behavior. One enum cannot
+represent those invalid combinations, which keeps updates and future collision
+bounds easier to reason about.
 

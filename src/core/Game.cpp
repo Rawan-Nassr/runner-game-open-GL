@@ -26,6 +26,19 @@ const char* laneName(const int lane)
         return "middle";
     }
 }
+
+const char* playerStateName(const PlayerState state)
+{
+    switch (state)
+    {
+    case PlayerState::Jumping:
+        return "Jumping";
+    case PlayerState::Sliding:
+        return "Sliding";
+    default:
+        return "Running";
+    }
+}
 } // namespace
 
 Game::Game()
@@ -91,10 +104,32 @@ void Game::run()
             player_.moveRight();
         }
 
+        const bool jumpPressed =
+            input_.wasKeyPressed(GLFW_KEY_SPACE) ||
+            input_.wasKeyPressed(GLFW_KEY_UP);
+        const bool slidePressed =
+            input_.wasKeyPressed(GLFW_KEY_S) ||
+            input_.wasKeyPressed(GLFW_KEY_DOWN) ||
+            input_.wasKeyPressed(GLFW_KEY_LEFT_CONTROL);
+
+        // If both actions arrive on one frame, jump is processed first and the slide
+        // request is then rejected by the non-Running state. This keeps the result
+        // deterministic without adding combined actions outside Phase 5.
+        if (jumpPressed)
+        {
+            player_.jump();
+        }
+        if (slidePressed)
+        {
+            player_.slide();
+        }
+
         player_.update(deltaTime);
-        camera_.setPosition(
-            player_.getPosition() +
-            glm::vec3(0.0F, Config::cameraEyeHeight, 0.0F));
+        const glm::vec3 playerPosition = player_.getPosition();
+        camera_.setPosition(glm::vec3(
+            playerPosition.x,
+            player_.getEyeHeight(),
+            playerPosition.z));
         camera_.updateRoll(
             player_.getLaneChangeDirection() * 2.0F,
             deltaTime);
@@ -110,12 +145,13 @@ void Game::run()
                   << " | Time: " << player_.getElapsedTime() << " s"
                   << " | Speed: " << player_.getSpeed()
                   << " | Distance: " << player_.getDistance()
-                  << " | Lane: " << laneName(player_.getCurrentLane());
+                  << " | Lane: " << laneName(player_.getCurrentLane())
+                  << " | State: " << playerStateName(player_.getState());
             window_.setTitle(title.str());
             titleUpdateTimer = 0.0F;
         }
 
-        // The light sky blue is a temporary background for the untextured Phase 4
+        // The light sky blue is a temporary background for the untextured Phase 5
         // track. No sky geometry or environment system is introduced yet.
         glClearColor(0.53F, 0.78F, 0.95F, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

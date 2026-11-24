@@ -2,6 +2,13 @@
 
 #include <glm/vec3.hpp>
 
+enum class PlayerState
+{
+    Running,
+    Jumping,
+    Sliding
+};
+
 class Player final
 {
 public:
@@ -10,6 +17,8 @@ public:
     void update(float deltaTime);
     void moveLeft();
     void moveRight();
+    void jump();
+    void slide();
 
     [[nodiscard]] float getSpeed() const;
     [[nodiscard]] float getDistance() const;
@@ -18,6 +27,10 @@ public:
     [[nodiscard]] int getCurrentLane() const;
     [[nodiscard]] float getLateralX() const;
     [[nodiscard]] float getLaneChangeDirection() const;
+    [[nodiscard]] float getEyeHeight() const;
+    [[nodiscard]] float getBodyHeight() const;
+    [[nodiscard]] float getBodyBottom() const;
+    [[nodiscard]] PlayerState getState() const;
 
 private:
     void beginLaneChange(int newTargetLane);
@@ -25,6 +38,10 @@ private:
     float elapsedTime_ = 0.0F;
     float currentSpeed_ = 0.0F;
     float distanceZ_ = 0.0F;
+    float verticalOffset_ = 0.0F;
+    float verticalVelocity_ = 0.0F;
+    float slideTimer_ = 0.0F;
+    PlayerState state_ = PlayerState::Running;
 
     int currentLane_ = 1;
     int targetLane_ = 1;
