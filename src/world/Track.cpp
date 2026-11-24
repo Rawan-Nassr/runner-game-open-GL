@@ -23,7 +23,7 @@ Track::Track()
     : roadEven_(MeshFactory::createPlane(glm::vec3(0.18F, 0.20F, 0.22F))),
       roadOdd_(MeshFactory::createPlane(glm::vec3(0.22F, 0.24F, 0.26F))),
       divider_(MeshFactory::createPlane(glm::vec3(0.88F, 0.86F, 0.72F))),
-      sideStrip_(MeshFactory::createPlane(glm::vec3(0.24F, 0.52F, 0.20F)))
+      sideStrip_(MeshFactory::createPlane(glm::vec3(0.88F, 0.92F, 0.96F)))
 {
 }
 

@@ -32,7 +32,7 @@ Mesh::Mesh(
     glBindVertexArray(vao_);
 
     // The VBO stores all per-vertex data in one interleaved block. Keeping position,
-    // normal, and color together makes one vertex fetch provide everything needed.
+    // normal, color, and UV together makes one vertex fetch provide everything needed.
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
     glBufferData(
         GL_ARRAY_BUFFER,
@@ -41,7 +41,7 @@ Mesh::Mesh(
         GL_STATIC_DRAW);
 
     // The EBO lets adjacent triangles reuse vertices instead of duplicating their
-    // complete position, normal, and color data.
+    // complete position, normal, color, and UV data.
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo_);
     glBufferData(
         GL_ELEMENT_ARRAY_BUFFER,
@@ -77,6 +77,15 @@ Mesh::Mesh(
         GL_FALSE,
         stride,
         reinterpret_cast<const void*>(offsetof(Vertex, color)));
+
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(
+        3,
+        2,
+        GL_FLOAT,
+        GL_FALSE,
+        stride,
+        reinterpret_cast<const void*>(offsetof(Vertex, textureCoordinates)));
 
     // The element-buffer binding belongs to the VAO. Unbinding the VAO first keeps
     // that relationship intact while leaving global array-buffer state clean.

@@ -6,7 +6,7 @@ struct Config final
 {
     static constexpr int windowWidth = 1280;
     static constexpr int windowHeight = 720;
-    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 7";
+    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 8";
 
     static constexpr int laneCount = 3;
     static constexpr float laneWidth = 2.0F;
@@ -66,6 +66,22 @@ struct Config final
     static constexpr int coinsPerLineMin = 4;
     static constexpr int coinsPerLineMax = 8;
     static constexpr float coinRowChance = 0.6F;
+
+    // Scenery density controls the spacing frequency on both sides. The X range
+    // keeps ordinary decorations outside the road while still near enough to read.
+    static constexpr float sceneryDensity = 1.0F;
+    static constexpr float sideMinX = 5.0F;
+    static constexpr float sideMaxX = 14.0F;
+
+    // Scenery uses a separate seed so decoration changes do not alter obstacle and
+    // coin rows. Fixed mode makes the roadside layout reproducible for debugging.
+    static constexpr bool useFixedScenerySeed = true;
+    static constexpr unsigned int sceneryRandomSeed = 2027U;
+
+    // Fog reaches the winter horizon color before decorations leave the spawn range,
+    // hiding their creation instead of allowing visible distant popping.
+    static constexpr float fogStart = 55.0F;
+    static constexpr float fogEnd = 150.0F;
 
     // Lane indices increase from left to right. Centering the index range around
     // zero guarantees that lane 1 is at x = 0 for the required three-lane track.

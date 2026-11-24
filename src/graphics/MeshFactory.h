@@ -15,5 +15,8 @@ public:
         float radius,
         float height,
         const glm::vec3& color);
+    static Mesh createPrism(int sides = 8);
+    static Mesh createStar3D();
+    static Mesh createPyramid(int sides = 6);
 };
 

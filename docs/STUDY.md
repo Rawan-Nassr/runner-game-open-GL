@@ -5,7 +5,8 @@ with a temporary cube. Phase 2 replaces that test cube with a first-person camer
 and a repeated three-lane road. Phase 3 adds forward movement, and Phase 4 adds
 smooth left and right lane switching. Phase 5 adds jumping and sliding. Phase 6 adds
 obstacle spawning and overlap detection for debugging. Phase 7 adds collectible coin
-lines and a coin total. There are still no collision responses or game-over flow.
+lines and a coin total. Phase 8 adds winter scenery, textured OBJ models, sky, and
+fog. There are still no collision responses or game-over flow.
 
 ## Why these libraries?
 
@@ -16,12 +17,11 @@ lines and a coin total. There are still no collision responses or game-over flow
 `FetchContent` downloads these dependencies during CMake configuration. Version tags
 are pinned so everyone on the team builds against the same library versions.
 
-## Future asset loading
+## Phase 8 asset loading
 
-**tinyobjloader** will parse Wavefront OBJ model files and their material data in a
-later phase. **stb_image** will decode image files into pixel data that OpenGL can
-use for textures. Both dependencies are available to the build but remain unused in
-Phase 3.
+**tinyobjloader** parses Wavefront OBJ model files and their material data.
+**stb_image** decodes texture image files into pixel data that OpenGL uploads to the
+GPU.
 
 ## Ownership and RAII
 
@@ -220,4 +220,33 @@ rim with outward-facing normals.
 Using separate face and rim vertices is important because the flat faces need Z-axis
 normals while the rim needs radial normals. Sharing those vertices would blend the
 normals and make the coin edge look incorrectly rounded into its faces.
+
+## Phase 8 OBJ, MTL, and texture coordinates
+
+An **OBJ** file stores vertex positions, optional vertex normals, texture coordinates
+and faces. A face refers to indices in those lists. The loader triangulates faces so
+OpenGL receives triangles, and it computes a flat face normal when the file does not
+provide one.
+
+An **MTL** file describes materials referenced by an OBJ. It can provide a diffuse
+color and a `map_Kd` path to a diffuse texture. Material paths are resolved relative
+to the material location, with `assets/textures/` checked for the shared Kenney
+colormap. Missing files produce warnings and use a fallback diffuse color.
+
+Texture coordinates, also called **UVs**, map a model vertex to a location in a 2D
+image. `stb_image` decodes the image on the CPU. OpenGL then stores it in a texture,
+creates smaller mipmap levels for distant rendering, and samples it in the fragment
+shader. The sampled color is multiplied by the existing ambient and diffuse light.
+
+## Phase 8 fog and sky
+
+Distance fog measures how far each fragment is from the camera and blends its lit
+color toward the horizon color between `fogStart` and `fogEnd`. New scenery is
+created at the fully fogged distance, so it fades into view instead of visibly
+popping into existence.
+
+The sky is drawn first as a full-screen gradient. Depth writing is disabled during
+that draw because the sky should fill color pixels without claiming any depth. Depth
+testing and writing are restored afterward, allowing the track, gameplay objects,
+and scenery to appear in front of the sky normally.
 

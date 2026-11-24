@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(
     RunnerGame
     VERSION 0.1.0
-    DESCRIPTION "Phase 7 scaffold for a three-lane OpenGL endless runner"
+    DESCRIPTION "Phase 8 scaffold for a three-lane OpenGL endless runner"
     LANGUAGES C CXX
 )
 
@@ -107,7 +107,7 @@ FetchContent_Declare(
     SOURCE_SUBDIR cmake
 )
 
-# tinyobjloader will provide Wavefront OBJ model loading in a later phase. The
+# tinyobjloader provides Wavefront OBJ and MTL parsing for the scenery models. The
 # release candidate tag is pinned so its public API cannot change unexpectedly.
 FetchContent_Declare(
     tinyobjloader
@@ -116,8 +116,7 @@ FetchContent_Declare(
 )
 
 # stb has no release tags, so it is pinned to a specific commit. It is a header
-# collection rather than a compiled library; this project will eventually use
-# stb_image.h for texture file decoding.
+# collection rather than a compiled library; stb_image.h decodes scenery textures.
 FetchContent_Declare(
     stb
     URL https://github.com/nothings/stb/archive/6b5799bae8a1fe3792691ef4b72ae26434c3e799.zip
@@ -127,7 +126,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glfw glm glad tinyobjloader stb)
 
 # An interface target carries stb's include directory without compiling source.
-# Linking it now makes stb_image.h available when a later phase needs it.
+# Linking it makes stb_image.h available to the texture implementation.
 add_library(stb_image INTERFACE)
 target_include_directories(stb_image SYSTEM INTERFACE "${stb_SOURCE_DIR}")
 
@@ -143,13 +142,18 @@ add_executable(runner_game
     src/graphics/Camera.cpp
     src/graphics/Mesh.cpp
     src/graphics/MeshFactory.cpp
+    src/graphics/ModelLoader.cpp
     src/graphics/Shader.cpp
+    src/graphics/Texture.cpp
     src/systems/Collision.cpp
     src/systems/InputHandler.cpp
+    src/systems/SceneryManager.cpp
     src/systems/SpawnManager.cpp
     src/world/Coin.cpp
+    src/world/Decoration.cpp
     src/world/Obstacle.cpp
     src/world/Player.cpp
+    src/world/Sky.cpp
     src/world/Track.cpp
 )
 
@@ -181,5 +185,16 @@ add_custom_command(
             "${CMAKE_CURRENT_SOURCE_DIR}/shaders"
             "$<TARGET_FILE_DIR:runner_game>/shaders"
     COMMENT "Copying shaders beside the runner executable"
+)
+
+# Models, materials, and textures are runtime data. Keeping the directory layout
+# beside the executable also preserves relative OBJ and MTL references.
+add_custom_command(
+    TARGET runner_game
+    POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            "$<TARGET_FILE_DIR:runner_game>/assets"
+    COMMENT "Copying assets beside the runner executable"
 )
 

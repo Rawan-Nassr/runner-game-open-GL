@@ -171,3 +171,14 @@ void Shader::setFloat(const std::string& name, const float value) const
     glUniform1f(location, value);
 }
 
+void Shader::setInt(const std::string& name, const int value) const
+{
+    const int location = glGetUniformLocation(programId_, name.c_str());
+    glUniform1i(location, value);
+}
+
+void Shader::setBool(const std::string& name, const bool value) const
+{
+    setInt(name, value ? 1 : 0);
+}
+

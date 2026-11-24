@@ -46,13 +46,15 @@ Game::Game()
     : window_(Config::windowWidth, Config::windowHeight, Config::windowTitle),
       input_(window_),
       shader_("shaders/basic.vert", "shaders/basic.frag"),
+      sky_(),
       player_(),
       camera_(glm::vec3(
           Config::laneCenterX(1),
           Config::cameraEyeHeight,
           0.0F)),
       track_(),
-      spawnManager_()
+      spawnManager_(),
+      sceneryManager_()
 {
     // Depth testing keeps farther track geometry from overwriting nearer geometry.
     // It remains necessary even though the track is made from flat planes.
@@ -138,6 +140,7 @@ void Game::run()
             deltaTime);
 
         spawnManager_.update(playerPosition.z, deltaTime);
+        sceneryManager_.update(playerPosition.z, deltaTime);
 
         // Phase 6 detects overlaps only for visual debugging. It deliberately does
         // not stop, reset, damage, or otherwise change the running game.
@@ -189,12 +192,21 @@ void Game::run()
             previousHit = playerHit;
         }
 
-        // The light sky blue is a temporary background for the untextured Phase 7
-        // track. No sky geometry or environment system is introduced yet.
-        glClearColor(0.53F, 0.78F, 0.95F, 1.0F);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // The full-screen sky supplies every color pixel, so only the depth buffer
+        // needs clearing before it is drawn with depth writes disabled.
+        glClear(GL_DEPTH_BUFFER_BIT);
+        sky_.draw();
 
         shader_.use();
+        shader_.setBool("useTexture", false);
+        shader_.setVec3("tintColor", glm::vec3(1.0F));
+        shader_.setVec3("cameraPosition", glm::vec3(
+            playerPosition.x,
+            player_.getEyeHeight(),
+            playerPosition.z));
+        shader_.setVec3("fogColor", glm::vec3(0.94F, 0.72F, 0.68F));
+        shader_.setFloat("fogStart", Config::fogStart);
+        shader_.setFloat("fogEnd", Config::fogEnd);
         shader_.setMat4("view", camera_.getViewMatrix());
         shader_.setMat4(
             "projection",
@@ -203,6 +215,7 @@ void Game::run()
         shader_.setFloat("ambientStrength", 0.35F);
         track_.draw(shader_, player_.getDistance());
         spawnManager_.draw(shader_);
+        sceneryManager_.draw(shader_);
 
         window_.swapBuffers();
     }

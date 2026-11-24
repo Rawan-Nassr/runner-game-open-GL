@@ -4,8 +4,10 @@
 #include "graphics/Camera.h"
 #include "graphics/Shader.h"
 #include "systems/InputHandler.h"
+#include "systems/SceneryManager.h"
 #include "systems/SpawnManager.h"
 #include "world/Player.h"
+#include "world/Sky.h"
 #include "world/Track.h"
 
 class Game final
@@ -21,9 +23,11 @@ private:
     Window window_;
     InputHandler input_;
     Shader shader_;
+    Sky sky_;
     Player player_;
     Camera camera_;
     Track track_;
     SpawnManager spawnManager_;
+    SceneryManager sceneryManager_;
 };
 

@@ -3,6 +3,7 @@
 layout(location = 0) in vec3 vertexPosition;
 layout(location = 1) in vec3 vertexNormal;
 layout(location = 2) in vec3 vertexColor;
+layout(location = 3) in vec2 vertexTextureCoordinates;
 
 uniform mat4 model;
 uniform mat4 view;
@@ -10,6 +11,8 @@ uniform mat4 projection;
 
 out vec3 worldNormal;
 out vec3 surfaceColor;
+out vec2 textureCoordinates;
+out vec3 fragmentWorldPosition;
 
 void main()
 {
@@ -20,6 +23,8 @@ void main()
     mat3 normalMatrix = transpose(inverse(mat3(model)));
     worldNormal = normalize(normalMatrix * vertexNormal);
     surfaceColor = vertexColor;
+    textureCoordinates = vertexTextureCoordinates;
+    fragmentWorldPosition = worldPosition.xyz;
 
     gl_Position = projection * view * worldPosition;
 }
