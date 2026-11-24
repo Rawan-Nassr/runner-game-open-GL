@@ -117,7 +117,7 @@ void Game::run()
 
         // If both actions arrive on one frame, jump is processed first and the slide
         // request is then rejected by the non-Running state. This keeps the result
-        // deterministic without adding combined actions outside Phase 5.
+        // deterministic without adding a separate combined action.
         if (jumpPressed)
         {
             player_.jump();
@@ -137,7 +137,7 @@ void Game::run()
             player_.getLaneChangeDirection() * 2.0F,
             deltaTime);
 
-        spawnManager_.update(playerPosition.z);
+        spawnManager_.update(playerPosition.z, deltaTime);
 
         // Phase 6 detects overlaps only for visual debugging. It deliberately does
         // not stop, reset, damage, or otherwise change the running game.
@@ -150,6 +150,18 @@ void Game::run()
             {
                 playerHit = true;
                 break;
+            }
+        }
+
+        // Coin collection reuses the same AABB test as obstacle debugging. Collected
+        // coins become invisible immediately and can never increment the total twice.
+        for (const std::unique_ptr<Coin>& coin : spawnManager_.getCoins())
+        {
+            if (!coin->isCollected() &&
+                Collision::aabbOverlap(playerBounds, coin->getBounds()))
+            {
+                coin->collect();
+                player_.collectCoin();
             }
         }
 
@@ -166,7 +178,8 @@ void Game::run()
                   << " | Speed: " << player_.getSpeed()
                   << " | Distance: " << player_.getDistance()
                   << " | Lane: " << laneName(player_.getCurrentLane())
-                  << " | State: " << playerStateName(player_.getState());
+                  << " | State: " << playerStateName(player_.getState())
+                  << " | Coins: " << player_.getCoinCount();
             if (playerHit)
             {
                 title << " | HIT";
@@ -176,7 +189,7 @@ void Game::run()
             previousHit = playerHit;
         }
 
-        // The light sky blue is a temporary background for the untextured Phase 5
+        // The light sky blue is a temporary background for the untextured Phase 7
         // track. No sky geometry or environment system is introduced yet.
         glClearColor(0.53F, 0.78F, 0.95F, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

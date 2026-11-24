@@ -1,5 +1,7 @@
 #include "graphics/MeshFactory.h"
 
+#include <cmath>
+#include <stdexcept>
 #include <vector>
 
 Mesh MeshFactory::createCube()
@@ -122,6 +124,102 @@ Mesh MeshFactory::createBox(const glm::vec3& color)
         16, 17, 18, 18, 19, 16,
         20, 21, 22, 22, 23, 20,
     };
+
+    return Mesh(vertices, indices);
+}
+
+Mesh MeshFactory::createCylinder(
+    const int segments,
+    const float radius,
+    const float height,
+    const glm::vec3& color)
+{
+    if (segments < 3 || radius <= 0.0F || height <= 0.0F)
+    {
+        throw std::invalid_argument("A cylinder requires valid segments and dimensions");
+    }
+
+    constexpr float pi = 3.14159265358979323846F;
+    const float halfHeight = height * 0.5F;
+    std::vector<Vertex> vertices;
+    std::vector<unsigned int> indices;
+
+    // The cylinder axis follows Z, so its circular face stands upright and looks
+    // along the running direction. Separate face and side vertices preserve the
+    // sharp edge between flat coin faces and the curved rim.
+    vertices.push_back(
+        {{0.0F, 0.0F, halfHeight}, {0.0F, 0.0F, 1.0F}, color});
+    for (int segment = 0; segment < segments; ++segment)
+    {
+        const float angle =
+            2.0F * pi * static_cast<float>(segment) /
+            static_cast<float>(segments);
+        vertices.push_back({
+            {std::cos(angle) * radius, std::sin(angle) * radius, halfHeight},
+            {0.0F, 0.0F, 1.0F},
+            color});
+    }
+
+    const unsigned int backCenter = static_cast<unsigned int>(vertices.size());
+    vertices.push_back(
+        {{0.0F, 0.0F, -halfHeight}, {0.0F, 0.0F, -1.0F}, color});
+    const unsigned int backRing = static_cast<unsigned int>(vertices.size());
+    for (int segment = 0; segment < segments; ++segment)
+    {
+        const float angle =
+            2.0F * pi * static_cast<float>(segment) /
+            static_cast<float>(segments);
+        vertices.push_back({
+            {std::cos(angle) * radius, std::sin(angle) * radius, -halfHeight},
+            {0.0F, 0.0F, -1.0F},
+            color});
+    }
+
+    const unsigned int sideStart = static_cast<unsigned int>(vertices.size());
+    for (int segment = 0; segment < segments; ++segment)
+    {
+        const float angle =
+            2.0F * pi * static_cast<float>(segment) /
+            static_cast<float>(segments);
+        const float x = std::cos(angle);
+        const float y = std::sin(angle);
+        vertices.push_back({
+            {x * radius, y * radius, halfHeight},
+            {x, y, 0.0F},
+            color});
+        vertices.push_back({
+            {x * radius, y * radius, -halfHeight},
+            {x, y, 0.0F},
+            color});
+    }
+
+    for (int segment = 0; segment < segments; ++segment)
+    {
+        const int next = (segment + 1) % segments;
+        const unsigned int frontCurrent = 1U + static_cast<unsigned int>(segment);
+        const unsigned int frontNext = 1U + static_cast<unsigned int>(next);
+        indices.insert(indices.end(), {0U, frontCurrent, frontNext});
+
+        const unsigned int backCurrent =
+            backRing + static_cast<unsigned int>(segment);
+        const unsigned int backNext = backRing + static_cast<unsigned int>(next);
+        indices.insert(indices.end(), {backCenter, backNext, backCurrent});
+
+        const unsigned int sideCurrentFront =
+            sideStart + static_cast<unsigned int>(segment * 2);
+        const unsigned int sideCurrentBack = sideCurrentFront + 1U;
+        const unsigned int sideNextFront =
+            sideStart + static_cast<unsigned int>(next * 2);
+        const unsigned int sideNextBack = sideNextFront + 1U;
+        indices.insert(
+            indices.end(),
+            {sideCurrentFront,
+             sideNextFront,
+             sideNextBack,
+             sideNextBack,
+             sideCurrentBack,
+             sideCurrentFront});
+    }
 
     return Mesh(vertices, indices);
 }

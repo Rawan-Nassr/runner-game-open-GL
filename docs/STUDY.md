@@ -4,8 +4,8 @@ Phase 0 established the application shell, and Phase 1 verified the rendering pa
 with a temporary cube. Phase 2 replaces that test cube with a first-person camera
 and a repeated three-lane road. Phase 3 adds forward movement, and Phase 4 adds
 smooth left and right lane switching. Phase 5 adds jumping and sliding. Phase 6 adds
-obstacle spawning and overlap detection for debugging. There are still no coins,
-collision responses, game-over flow, or scoring systems.
+obstacle spawning and overlap detection for debugging. Phase 7 adds collectible coin
+lines and a coin total. There are still no collision responses or game-over flow.
 
 ## Why these libraries?
 
@@ -196,4 +196,28 @@ Using the same seed produces the same row gaps, occupied lanes, and obstacle typ
 which makes a bug reproducible during debugging. Changing the seed produces a
 different deterministic sequence. The configuration can also use an operating-system
 seed when a different sequence is preferred on every run.
+
+## Phase 7 coin collection
+
+Coins reuse the same AABB overlap function as obstacles. Each uncollected coin has a
+small box around its visible disc. When that box overlaps the player's current box,
+the coin is marked collected and the total increases. Marking it first prevents the
+same coin from being counted again on the next frame.
+
+Coins rotate around their vertical axis using elapsed time. Time-based rotation has
+the same speed at different frame rates, while frame-count-based rotation would spin
+faster on a computer that renders more frames each second. Rotation also makes a thin
+disc remain visually noticeable as the camera approaches it.
+
+## Phase 7 cylinder mesh
+
+The coin begins as a cylinder whose axis points along Z, so its circular faces stand
+upright toward the running direction. The mesh creates one center vertex and a ring
+of 16 vertices for each circular face. Triangles connect each center to neighboring
+ring vertices. A separate pair of vertices at every ring position forms the curved
+rim with outward-facing normals.
+
+Using separate face and rim vertices is important because the flat faces need Z-axis
+normals while the rim needs radial normals. Sharing those vertices would blend the
+normals and make the coin edge look incorrectly rounded into its faces.
 

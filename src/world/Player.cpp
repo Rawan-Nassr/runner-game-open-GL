@@ -125,6 +125,11 @@ void Player::slide()
     state_ = PlayerState::Sliding;
 }
 
+void Player::collectCoin()
+{
+    ++coinCount_;
+}
+
 float Player::getSpeed() const
 {
     return currentSpeed_;
@@ -236,6 +241,11 @@ Bounds Player::getBounds() const
 PlayerState Player::getState() const
 {
     return state_;
+}
+
+int Player::getCoinCount() const
+{
+    return coinCount_;
 }
 
 void Player::beginLaneChange(const int newTargetLane)

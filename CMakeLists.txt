@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(
     RunnerGame
     VERSION 0.1.0
-    DESCRIPTION "Phase 6 scaffold for a three-lane OpenGL endless runner"
+    DESCRIPTION "Phase 7 scaffold for a three-lane OpenGL endless runner"
     LANGUAGES C CXX
 )
 
@@ -147,6 +147,7 @@ add_executable(runner_game
     src/systems/Collision.cpp
     src/systems/InputHandler.cpp
     src/systems/SpawnManager.cpp
+    src/world/Coin.cpp
     src/world/Obstacle.cpp
     src/world/Player.cpp
     src/world/Track.cpp

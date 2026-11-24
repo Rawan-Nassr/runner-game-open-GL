@@ -10,5 +10,10 @@ public:
     static Mesh createCube();
     static Mesh createPlane(const glm::vec3& color);
     static Mesh createBox(const glm::vec3& color);
+    static Mesh createCylinder(
+        int segments,
+        float radius,
+        float height,
+        const glm::vec3& color);
 };
 

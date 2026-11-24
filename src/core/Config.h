@@ -6,7 +6,7 @@ struct Config final
 {
     static constexpr int windowWidth = 1280;
     static constexpr int windowHeight = 720;
-    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 6";
+    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 7";
 
     static constexpr int laneCount = 3;
     static constexpr float laneWidth = 2.0F;
@@ -33,7 +33,7 @@ struct Config final
     static constexpr float slideEyeHeight = 0.7F;
 
     // These body heights describe the collision range for a standing or sliding
-    // player. Phase 6 can combine them with the player's body bottom position.
+    // player and combine with the player's body bottom position in its AABB.
     static constexpr float standingBodyHeight = 1.8F;
     static constexpr float slidingBodyHeight = 0.8F;
 
@@ -53,6 +53,19 @@ struct Config final
     // to seed from the operating system and receive a different sequence each run.
     static constexpr bool useFixedSpawnSeed = true;
     static constexpr unsigned int spawnRandomSeed = 1337U;
+
+    // Coins use a small upright disc. Spacing controls the distance along the run,
+    // while the two heights distinguish ordinary lines from jump-guiding arcs.
+    static constexpr float coinRadius = 0.35F;
+    static constexpr float coinSpacing = 2.0F;
+    static constexpr float coinHeightGround = 0.9F;
+    static constexpr float coinHeightJump = 2.0F;
+
+    // Each successful line receives a bounded random length. coinRowChance is the
+    // probability that an interval between two obstacle rows receives a coin line.
+    static constexpr int coinsPerLineMin = 4;
+    static constexpr int coinsPerLineMax = 8;
+    static constexpr float coinRowChance = 0.6F;
 
     // Lane indices increase from left to right. Centering the index range around
     // zero guarantees that lane 1 is at x = 0 for the required three-lane track.

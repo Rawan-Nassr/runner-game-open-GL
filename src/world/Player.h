@@ -21,6 +21,7 @@ public:
     void moveRight();
     void jump();
     void slide();
+    void collectCoin();
 
     [[nodiscard]] float getSpeed() const;
     [[nodiscard]] float getDistance() const;
@@ -34,6 +35,7 @@ public:
     [[nodiscard]] float getBodyBottom() const;
     [[nodiscard]] Bounds getBounds() const;
     [[nodiscard]] PlayerState getState() const;
+    [[nodiscard]] int getCoinCount() const;
 
 private:
     void beginLaneChange(int newTargetLane);
@@ -45,6 +47,7 @@ private:
     float verticalVelocity_ = 0.0F;
     float slideTimer_ = 0.0F;
     PlayerState state_ = PlayerState::Running;
+    int coinCount_ = 0;
 
     int currentLane_ = 1;
     int targetLane_ = 1;
