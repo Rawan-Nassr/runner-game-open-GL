@@ -25,6 +25,18 @@ SpawnManager::SpawnManager()
 {
 }
 
+void SpawnManager::reset()
+{
+    // Clearing unique pointers releases every obstacle and coin immediately. The
+    // row cursor and history must also return to their initial values so the new
+    // run starts with the same safe distance before its first obstacle.
+    obstacles_.clear();
+    coins_.clear();
+    nextRowZ_ = -Config::firstRowDistance;
+    previousRow_.reset();
+    randomEngine_.seed(chooseSeed());
+}
+
 void SpawnManager::update(const float playerZ, const float deltaTime)
 {
     // The player runs toward negative Z, so a larger Z than this threshold is behind

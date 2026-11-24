@@ -55,6 +55,16 @@ SceneryManager::SceneryManager()
         glm::vec3(0.34F, 0.42F, 0.55F));
 }
 
+void SceneryManager::reset()
+{
+    // Decorations are per-run instances, but the asset definitions and shared GPU
+    // models remain loaded. This avoids reparsing models during a restart while
+    // ensuring no old roadside object survives into the new run.
+    decorations_.clear();
+    nextSceneryZ_ = -25.0F;
+    randomEngine_.seed(chooseScenerySeed());
+}
+
 void SceneryManager::update(const float playerZ, const float deltaTime)
 {
     for (Decoration& decoration : decorations_)

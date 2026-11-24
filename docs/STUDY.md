@@ -6,7 +6,8 @@ and a repeated three-lane road. Phase 3 adds forward movement, and Phase 4 adds
 smooth left and right lane switching. Phase 5 adds jumping and sliding. Phase 6 adds
 obstacle spawning and overlap detection for debugging. Phase 7 adds collectible coin
 lines and a coin total. Phase 8 adds winter scenery, textured OBJ models, sky, and
-fog. There are still no collision responses or game-over flow.
+fog. Phase 9 turns obstacle overlap into a game-over state and supports restarting
+the run without recreating the rendering resources.
 
 ## Why these libraries?
 
@@ -249,4 +250,23 @@ The sky is drawn first as a full-screen gradient. Depth writing is disabled duri
 that draw because the sky should fill color pixels without claiming any depth. Depth
 testing and writing are restored afterward, allowing the track, gameplay objects,
 and scenery to appear in front of the sky normally.
+
+## Phase 9 game state machine
+
+`GameState` has two mutually exclusive values: `Playing` and `GameOver`. While the
+state is Playing, input can move the player and the normal update functions advance
+movement, spawning, coin rotation, and scenery. The first obstacle overlap changes
+the state to GameOver. Because the transition happens once, the result message is
+also printed exactly once instead of being repeated every frame.
+
+GameOver skips simulation updates but still polls input and renders the existing
+scene. Skipping updates freezes the player, camera, obstacles, coins, and scenery at
+the collision moment. Continuing to render gives the player a stable view of what
+happened, while continued input processing allows `R` to restart and Escape to quit.
+
+The `reset()` methods restore the per-run values inside `Player`, `SpawnManager`,
+and `SceneryManager`. This is cleaner than recreating the whole game because each
+class remains responsible for its own state. It also preserves shared models,
+shaders, and GPU meshes while clearing dynamic obstacles, coins, and decorations,
+so a restart has no leftover objects and does not reload assets.
 

@@ -16,6 +16,7 @@ class SpawnManager final
 public:
     SpawnManager();
 
+    void reset();
     void update(float playerZ, float deltaTime);
     void draw(Shader& shader) const;
 

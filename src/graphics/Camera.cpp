@@ -51,6 +51,16 @@ glm::mat4 Camera::getProjectionMatrix(const float aspectRatio) const
         Config::farPlane);
 }
 
+void Camera::reset(const glm::vec3& position)
+{
+    // A fresh run starts with the same neutral first-person view even if the
+    // collision happened during a rolled lane-change camera animation.
+    position_ = position;
+    yawOffset_ = 0.0F;
+    pitchOffset_ = 0.0F;
+    rollDegrees_ = 0.0F;
+}
+
 void Camera::setPosition(const glm::vec3& position)
 {
     position_ = position;

@@ -11,6 +11,7 @@ public:
     [[nodiscard]] glm::mat4 getViewMatrix() const;
     [[nodiscard]] glm::mat4 getProjectionMatrix(float aspectRatio) const;
 
+    void reset(const glm::vec3& position);
     void setPosition(const glm::vec3& position);
     void updateRoll(float targetRollDegrees, float deltaTime);
 

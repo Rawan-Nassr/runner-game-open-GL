@@ -10,6 +10,12 @@
 #include "world/Sky.h"
 #include "world/Track.h"
 
+enum class GameState
+{
+    Playing,
+    GameOver
+};
+
 class Game final
 {
 public:
@@ -17,6 +23,13 @@ public:
     void run();
 
 private:
+    void handlePlayingInput();
+    void updatePlaying(float deltaTime);
+    [[nodiscard]] bool playerOverlapsObstacle() const;
+    void enterGameOver();
+    void restart();
+    void updatePlayingTitle();
+
     // Member order is important: the window creates the OpenGL context before GPU
     // objects are constructed, and it is destroyed after those objects release
     // their resources.
@@ -29,5 +42,6 @@ private:
     Track track_;
     SpawnManager spawnManager_;
     SceneryManager sceneryManager_;
+    GameState state_ = GameState::Playing;
 };
 

@@ -15,9 +15,29 @@ float smoothstep01(const float value)
 } // namespace
 
 Player::Player()
-    : lateralX_(Config::laneCenterX(1)),
-      laneChangeStartX_(lateralX_)
 {
+    reset();
+}
+
+void Player::reset()
+{
+    // Reset every piece of simulation state explicitly so a restarted run cannot
+    // inherit a jump, slide, lane interpolation, score, or velocity from game over.
+    elapsedTime_ = 0.0F;
+    currentSpeed_ = 0.0F;
+    distanceZ_ = 0.0F;
+    verticalOffset_ = 0.0F;
+    verticalVelocity_ = 0.0F;
+    slideTimer_ = 0.0F;
+    state_ = PlayerState::Running;
+    coinCount_ = 0;
+
+    currentLane_ = 1;
+    targetLane_ = 1;
+    lateralX_ = Config::laneCenterX(1);
+    laneChangeStartX_ = lateralX_;
+    laneChangeElapsed_ = 0.0F;
+    laneChangeInProgress_ = false;
 }
 
 void Player::update(const float deltaTime)

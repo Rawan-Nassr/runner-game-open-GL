@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iomanip>
+#include <iostream>
 #include <sstream>
 
 namespace
@@ -70,7 +71,6 @@ void Game::run()
     // operating system every rendered frame.
     auto previousFrameTime = Clock::now();
     float titleUpdateTimer = 0.25F;
-    bool previousHit = false;
 
     while (!window_.shouldClose())
     {
@@ -91,106 +91,34 @@ void Game::run()
         const float deltaTime = std::min(frameDuration.count(), 0.05F);
         previousFrameTime = currentFrameTime;
 
-        const bool moveLeftPressed =
-            input_.wasKeyPressed(GLFW_KEY_A) ||
-            input_.wasKeyPressed(GLFW_KEY_LEFT);
-        const bool moveRightPressed =
-            input_.wasKeyPressed(GLFW_KEY_D) ||
-            input_.wasKeyPressed(GLFW_KEY_RIGHT);
-
-        // Opposite keys pressed on the same frame cancel each other instead of
-        // making input order choose a surprising direction.
-        if (moveLeftPressed && !moveRightPressed)
+        if (state_ == GameState::Playing)
         {
-            player_.moveLeft();
-        }
-        else if (moveRightPressed && !moveLeftPressed)
-        {
-            player_.moveRight();
-        }
+            handlePlayingInput();
+            updatePlaying(deltaTime);
 
-        const bool jumpPressed =
-            input_.wasKeyPressed(GLFW_KEY_W) ||
-            input_.wasKeyPressed(GLFW_KEY_UP);
-        const bool slidePressed =
-            input_.wasKeyPressed(GLFW_KEY_S) ||
-            input_.wasKeyPressed(GLFW_KEY_DOWN) ||
-            input_.wasKeyPressed(GLFW_KEY_LEFT_CONTROL);
-
-        // If both actions arrive on one frame, jump is processed first and the slide
-        // request is then rejected by the non-Running state. This keeps the result
-        // deterministic without adding a separate combined action.
-        if (jumpPressed)
-        {
-            player_.jump();
-        }
-        if (slidePressed)
-        {
-            player_.slide();
-        }
-
-        player_.update(deltaTime);
-        const glm::vec3 playerPosition = player_.getPosition();
-        camera_.setPosition(glm::vec3(
-            playerPosition.x,
-            player_.getEyeHeight(),
-            playerPosition.z));
-        camera_.updateRoll(
-            player_.getLaneChangeDirection() * 2.0F,
-            deltaTime);
-
-        spawnManager_.update(playerPosition.z, deltaTime);
-        sceneryManager_.update(playerPosition.z, deltaTime);
-
-        // Phase 6 detects overlaps only for visual debugging. It deliberately does
-        // not stop, reset, damage, or otherwise change the running game.
-        bool playerHit = false;
-        const Bounds playerBounds = player_.getBounds();
-        for (const std::unique_ptr<Obstacle>& obstacle :
-             spawnManager_.getObstacles())
-        {
-            if (Collision::aabbOverlap(playerBounds, obstacle->getBounds()))
+            // enterGameOver updates the title immediately. Normal status text is
+            // updated only while play continues, so it cannot overwrite that message.
+            if (state_ == GameState::Playing)
             {
-                playerHit = true;
-                break;
+                titleUpdateTimer += deltaTime;
+                if (titleUpdateTimer >= 0.25F)
+                {
+                    updatePlayingTitle();
+                    titleUpdateTimer = 0.0F;
+                }
             }
         }
-
-        // Coin collection reuses the same AABB test as obstacle debugging. Collected
-        // coins become invisible immediately and can never increment the total twice.
-        for (const std::unique_ptr<Coin>& coin : spawnManager_.getCoins())
+        else if (input_.wasKeyPressed(GLFW_KEY_R))
         {
-            if (!coin->isCollected() &&
-                Collision::aabbOverlap(playerBounds, coin->getBounds()))
-            {
-                coin->collect();
-                player_.collectCoin();
-            }
-        }
-
-        titleUpdateTimer += deltaTime;
-        if (titleUpdateTimer >= 0.25F || playerHit != previousHit)
-        {
-            // Four updates per second keep the values readable while avoiding the
-            // unnecessary platform work of changing the title every frame. A HIT
-            // transition updates immediately so a brief overlap cannot be missed.
-            std::ostringstream title;
-            title << std::fixed << std::setprecision(2)
-                  << Config::windowTitle
-                  << " | Time: " << player_.getElapsedTime() << " s"
-                  << " | Speed: " << player_.getSpeed()
-                  << " | Distance: " << player_.getDistance()
-                  << " | Lane: " << laneName(player_.getCurrentLane())
-                  << " | State: " << playerStateName(player_.getState())
-                  << " | Coins: " << player_.getCoinCount();
-            if (playerHit)
-            {
-                title << " | HIT";
-            }
-            window_.setTitle(title.str());
+            restart();
+            updatePlayingTitle();
             titleUpdateTimer = 0.0F;
-            previousHit = playerHit;
         }
+
+        // State changes affect updates, not rendering. A game-over frame therefore
+        // continues drawing the exact player, camera, obstacles, coins, and scenery
+        // that were visible at the collision moment.
+        const glm::vec3 playerPosition = player_.getPosition();
 
         // The full-screen sky supplies every color pixel, so only the depth buffer
         // needs clearing before it is drawn with depth writes disabled.
@@ -219,5 +147,151 @@ void Game::run()
 
         window_.swapBuffers();
     }
+}
+
+void Game::handlePlayingInput()
+{
+    const bool moveLeftPressed =
+        input_.wasKeyPressed(GLFW_KEY_A) ||
+        input_.wasKeyPressed(GLFW_KEY_LEFT);
+    const bool moveRightPressed =
+        input_.wasKeyPressed(GLFW_KEY_D) ||
+        input_.wasKeyPressed(GLFW_KEY_RIGHT);
+
+    // Opposite keys pressed on the same frame cancel each other instead of
+    // making input order choose a surprising direction.
+    if (moveLeftPressed && !moveRightPressed)
+    {
+        player_.moveLeft();
+    }
+    else if (moveRightPressed && !moveLeftPressed)
+    {
+        player_.moveRight();
+    }
+
+    const bool jumpPressed =
+        input_.wasKeyPressed(GLFW_KEY_W) ||
+        input_.wasKeyPressed(GLFW_KEY_UP);
+    const bool slidePressed =
+        input_.wasKeyPressed(GLFW_KEY_S) ||
+        input_.wasKeyPressed(GLFW_KEY_DOWN) ||
+        input_.wasKeyPressed(GLFW_KEY_LEFT_CONTROL);
+
+    // If both actions arrive on one frame, jump is processed first and the slide
+    // request is then rejected by the non-Running state. This keeps the result
+    // deterministic without adding a separate combined action.
+    if (jumpPressed)
+    {
+        player_.jump();
+    }
+    if (slidePressed)
+    {
+        player_.slide();
+    }
+}
+
+void Game::updatePlaying(const float deltaTime)
+{
+    player_.update(deltaTime);
+    const glm::vec3 playerPosition = player_.getPosition();
+    camera_.setPosition(glm::vec3(
+        playerPosition.x,
+        player_.getEyeHeight(),
+        playerPosition.z));
+    camera_.updateRoll(
+        player_.getLaneChangeDirection() * 2.0F,
+        deltaTime);
+
+    spawnManager_.update(playerPosition.z, deltaTime);
+    sceneryManager_.update(playerPosition.z, deltaTime);
+
+    // Collision is checked only after all Playing-state movement and spawning for
+    // this frame. The obstacle objects remain responsible for their exact bounds,
+    // including the High obstacle's bar-only collision range.
+    if (playerOverlapsObstacle())
+    {
+        enterGameOver();
+        return;
+    }
+
+    // Coin collection remains part of active play. It is skipped after a collision
+    // and throughout GameOver, so the frozen score cannot change behind the message.
+    const Bounds playerBounds = player_.getBounds();
+    for (const std::unique_ptr<Coin>& coin : spawnManager_.getCoins())
+    {
+        if (!coin->isCollected() &&
+            Collision::aabbOverlap(playerBounds, coin->getBounds()))
+        {
+            coin->collect();
+            player_.collectCoin();
+        }
+    }
+}
+
+bool Game::playerOverlapsObstacle() const
+{
+    const Bounds playerBounds = player_.getBounds();
+    for (const std::unique_ptr<Obstacle>& obstacle :
+         spawnManager_.getObstacles())
+    {
+        if (Collision::aabbOverlap(playerBounds, obstacle->getBounds()))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Game::enterGameOver()
+{
+    // This method is reachable only from Playing and changes the state immediately.
+    // That makes the console line a one-time transition effect rather than output
+    // that repeats on every frozen frame.
+    state_ = GameState::GameOver;
+
+    std::ostringstream consoleMessage;
+    consoleMessage << std::fixed << std::setprecision(2)
+                   << "Game Over. Coins collected: " << player_.getCoinCount()
+                   << ". Distance: " << player_.getDistance()
+                   << ". Elapsed time: " << player_.getElapsedTime() << " seconds.";
+    std::cout << consoleMessage.str() << '\n';
+
+    std::ostringstream title;
+    title << std::fixed << std::setprecision(2)
+          << "GAME OVER - Coins: " << player_.getCoinCount()
+          << " - Distance: " << player_.getDistance()
+          << " - Time: " << player_.getElapsedTime() << " s"
+          << " - Press R to restart or ESC to quit";
+    window_.setTitle(title.str());
+}
+
+void Game::restart()
+{
+    // Resetting the existing owners preserves loaded shaders, meshes, and model
+    // assets while their per-run state and unique_ptr collections are cleared.
+    player_.reset();
+    spawnManager_.reset();
+    sceneryManager_.reset();
+    camera_.reset(glm::vec3(
+        Config::laneCenterX(1),
+        Config::cameraEyeHeight,
+        0.0F));
+    state_ = GameState::Playing;
+}
+
+void Game::updatePlayingTitle()
+{
+    // Four updates per second keep the values readable while avoiding unnecessary
+    // platform work from changing the window title on every rendered frame.
+    std::ostringstream title;
+    title << std::fixed << std::setprecision(2)
+          << Config::windowTitle
+          << " | Time: " << player_.getElapsedTime() << " s"
+          << " | Speed: " << player_.getSpeed()
+          << " | Distance: " << player_.getDistance()
+          << " | Lane: " << laneName(player_.getCurrentLane())
+          << " | State: " << playerStateName(player_.getState())
+          << " | Coins: " << player_.getCoinCount();
+    window_.setTitle(title.str());
 }
 

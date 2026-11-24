@@ -12,6 +12,7 @@ class SceneryManager final
 public:
     SceneryManager();
 
+    void reset();
     void update(float playerZ, float deltaTime);
     void draw(Shader& shader) const;
 

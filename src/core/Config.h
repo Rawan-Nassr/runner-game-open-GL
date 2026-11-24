@@ -6,7 +6,7 @@ struct Config final
 {
     static constexpr int windowWidth = 1280;
     static constexpr int windowHeight = 720;
-    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 8";
+    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 9";
 
     static constexpr int laneCount = 3;
     static constexpr float laneWidth = 2.0F;

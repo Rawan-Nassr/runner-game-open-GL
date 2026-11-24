@@ -16,6 +16,7 @@ class Player final
 public:
     Player();
 
+    void reset();
     void update(float deltaTime);
     void moveLeft();
     void moveRight();
