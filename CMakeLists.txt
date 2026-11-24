@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(
     RunnerGame
     VERSION 0.1.0
-    DESCRIPTION "Phase 2 scaffold for a three-lane OpenGL endless runner"
+    DESCRIPTION "Phase 3 scaffold for a three-lane OpenGL endless runner"
     LANGUAGES C CXX
 )
 
@@ -144,6 +144,7 @@ add_executable(runner_game
     src/graphics/Mesh.cpp
     src/graphics/MeshFactory.cpp
     src/graphics/Shader.cpp
+    src/world/Player.cpp
     src/world/Track.cpp
 )
 

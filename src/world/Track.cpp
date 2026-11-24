@@ -27,7 +27,7 @@ Track::Track()
 {
 }
 
-void Track::draw(Shader& shader, const float playerZ) const
+void Track::draw(Shader& shader, const float playerDistance) const
 {
     const float roadWidth =
         static_cast<float>(Config::laneCount) * Config::laneWidth;
@@ -35,10 +35,11 @@ void Track::draw(Shader& shader, const float playerZ) const
     const float sideStripWidth = Config::laneWidth * 2.0F;
     const float dividerWidth = 0.08F;
 
-    // Segment zero starts at z = 0 and extends forward along -Z. Taking the floor
-    // finds the segment containing the player even after forward movement is added.
+    // Segment zero starts at z = 0 and extends forward along -Z. Distance is positive
+    // while world Z is negative, so the positive distance directly selects the
+    // segment that currently contains the player.
     const int playerSegment = static_cast<int>(
-        std::floor(-playerZ / Config::trackSegmentLength));
+        std::floor(playerDistance / Config::trackSegmentLength));
 
     for (int visibleIndex = 0;
          visibleIndex < Config::visibleSegments;
@@ -56,8 +57,8 @@ void Track::draw(Shader& shader, const float playerZ) const
             glm::vec3(roadWidth, 1.0F, Config::trackSegmentLength));
         shader.setMat4("model", roadModel);
 
-        // Alternating shades make individual segments visible without introducing
-        // movement, textures, or other systems outside Phase 2.
+        // Alternating shades make forward movement visible without introducing
+        // textures or other systems outside Phase 3.
         if (segmentIndex % 2 == 0)
         {
             roadEven_.draw();

@@ -2,14 +2,14 @@
 
 Phase 0 established the application shell, and Phase 1 verified the rendering path
 with a temporary cube. Phase 2 replaces that test cube with a first-person camera
-and a repeated three-lane road. There is still no movement, lane switching,
-obstacles, collision, or scoring system.
+and a repeated three-lane road. Phase 3 adds forward movement only. There is still
+no lane switching, jumping, sliding, obstacles, collision, or scoring system.
 
 ## Why these libraries?
 
 - **GLFW** creates the native window, OpenGL context, and delivers input events.
 - **glad** loads OpenGL function pointers for the requested OpenGL 3.3 core API.
-- **GLM** provides the vectors and matrices used to transform the Phase 1 cube.
+- **GLM** provides the vectors and matrices used by the camera and track.
 
 `FetchContent` downloads these dependencies during CMake configuration. Version tags
 are pinned so everyone on the team builds against the same library versions.
@@ -19,7 +19,7 @@ are pinned so everyone on the team builds against the same library versions.
 **tinyobjloader** will parse Wavefront OBJ model files and their material data in a
 later phase. **stb_image** will decode image files into pixel data that OpenGL can
 use for textures. Both dependencies are available to the build but remain unused in
-Phase 1.
+Phase 3.
 
 ## Ownership and RAII
 
@@ -34,23 +34,41 @@ objects could attempt to destroy the same handle.
 ## The frame loop
 
 Every frame measures `deltaTime` with `std::chrono::steady_clock`. A steady clock is
-used because wall-clock corrections cannot make it jump. Later simulation code can
-multiply changes by `deltaTime` so movement does not depend on frame rate.
+used because wall-clock corrections cannot make it jump. Phase 3 multiplies speed by
+`deltaTime` so movement does not depend on frame rate.
 
-The Phase 1 loop clears the color and depth buffers, draws the rotating cube,
-presents it with `swapBuffers()`, and lets GLFW process operating-system events with
-`pollEvents()`. Pressing Escape sets GLFW's close flag, which ends the loop naturally.
+The loop updates the player, moves the camera, draws the track, presents it with
+`swapBuffers()`, and lets GLFW process operating-system events with `pollEvents()`.
+Pressing Escape sets GLFW's close flag, which ends the loop naturally.
 
-## Reserved speed formula
+## Phase 3 velocity
 
-`Config::speedA` and `Config::speedB` are both placeholders with value `1.0`. A later
-phase may use them in the required velocity formula:
+The forward speed follows this formula:
 
 ```text
 v = a * t * (1 + sin(b * t))
 ```
 
-The formula is documented but intentionally not implemented in Phase 0.
+`a` controls the speed scale, while `b` controls how often the speed rises and falls.
+Speed becomes zero whenever `sin(b * t)` is `-1`, because the factor
+`1 + sin(b * t)` is then zero.
+
+Velocity describes how quickly position changes. Position describes where the
+player is, or in this project, how far the player has traveled. Integration converts
+velocity into position by accumulating movement over time. For a simple example, a
+constant speed of 2 units per second adds 1 unit of distance during half a second.
+
+The game performs this integration numerically each frame:
+
+```text
+distance += speed * deltaTime
+```
+
+Using `deltaTime` makes the result independent of frame rate. At 60 frames per
+second, the game adds many small distances; at 30 frames per second, it adds fewer
+but larger distances. Both cover approximately the same total distance over one
+real-time second. A maximum step of 0.05 seconds prevents one lag spike from causing
+an unusually large jump.
 
 ## Phase 1 transformation matrices
 
@@ -87,7 +105,7 @@ framebuffer aspect ratio whenever the window size changes.
 
 The road is divided into equal-length segments. Drawing one segment behind the
 player and the remaining visible segments ahead makes the road cover the complete
-view. When movement is added in a later phase, the same segment-index calculation
-can advance with the player, creating an endless road without storing infinite
-geometry. Alternating road shades make the segment boundaries visible.
+view. The segment-index calculation advances with the Phase 3 player distance,
+creating an endless road without storing infinite geometry. Alternating road shades
+make the segment boundaries visible.
 

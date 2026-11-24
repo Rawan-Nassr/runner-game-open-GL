@@ -3,6 +3,7 @@
 #include "core/Window.h"
 #include "graphics/Camera.h"
 #include "graphics/Shader.h"
+#include "world/Player.h"
 #include "world/Track.h"
 
 class Game final
@@ -17,6 +18,7 @@ private:
     // their resources.
     Window window_;
     Shader shader_;
+    Player player_;
     Camera camera_;
     Track track_;
 };

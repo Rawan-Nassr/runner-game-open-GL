@@ -6,7 +6,7 @@ struct Config final
 {
     static constexpr int windowWidth = 1280;
     static constexpr int windowHeight = 720;
-    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 2";
+    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 3";
 
     static constexpr int laneCount = 3;
     static constexpr float laneWidth = 2.0F;
@@ -26,9 +26,9 @@ struct Config final
                laneWidth;
     }
 
-    // These values are placeholders for a later movement phase. They document the
-    // intended formula v = a*t*(1 + sin(b*t)) without implementing movement early.
-    static constexpr float speedA = 1.0F;
+    // In v = a*t*(1 + sin(b*t)), a controls the maximum speed and b controls how
+    // often the speed rises and falls. Both values can be edited easily here.
+    static constexpr float speedA = 0.5F;
     static constexpr float speedB = 1.0F;
 };
 

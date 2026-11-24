@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 // A forward declaration hides GLFW's full header from users of Window. This keeps
 // third-party details at the boundary and reduces unnecessary recompilation.
 struct GLFWwindow;
@@ -19,6 +21,7 @@ public:
 
     [[nodiscard]] bool shouldClose() const;
     [[nodiscard]] float aspectRatio() const;
+    void setTitle(const std::string& title);
     void swapBuffers();
     void pollEvents();
 

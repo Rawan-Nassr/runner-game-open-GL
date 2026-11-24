@@ -8,7 +8,7 @@ class Track final
 public:
     Track();
 
-    void draw(Shader& shader, float playerZ) const;
+    void draw(Shader& shader, float playerDistance) const;
 
 private:
     // Two road meshes provide the alternating shades. The divider and grass meshes

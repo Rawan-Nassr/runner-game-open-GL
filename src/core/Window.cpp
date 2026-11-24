@@ -121,6 +121,13 @@ float Window::aspectRatio() const
            static_cast<float>(framebufferHeight_);
 }
 
+void Window::setTitle(const std::string& title)
+{
+    // GLFW copies the supplied text, so the caller can safely use a temporary
+    // formatted string without extending its lifetime beyond this call.
+    glfwSetWindowTitle(handle_, title.c_str());
+}
+
 void Window::swapBuffers()
 {
     glfwSwapBuffers(handle_);
