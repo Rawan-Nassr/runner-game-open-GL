@@ -58,7 +58,7 @@ void Track::draw(Shader& shader, const float playerDistance) const
         shader.setMat4("model", roadModel);
 
         // Alternating shades make forward movement visible without introducing
-        // textures or other systems outside Phase 3.
+        // textures or unrelated systems.
         if (segmentIndex % 2 == 0)
         {
             roadEven_.draw();

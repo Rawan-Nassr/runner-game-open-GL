@@ -1,8 +1,21 @@
-# Three-Lane Runner — Phase 11
+# Three-Lane Runner
 
 A C++17/OpenGL 3.3 core university endless runner with three lanes, obstacles,
 coins, winter scenery, a pixel-font UI, limited mouse look, and speed-responsive
 background music.
+
+## Features
+
+- Three-lane endless road rendered with OpenGL 3.3 core
+- Time-based sinusoidal running speed and frame-rate-independent movement
+- Smooth lane changes, jumping, and sliding with accurate player bounds
+- Fair seeded obstacle rows that always leave at least one lane available
+- Collectible rotating coins, score display, game over, and restart support
+- Textured Kenney Holiday Kit scenery, procedural decorations, winter sky, and fog
+- Responsive 5×7 pixel-font interface rendered without a font dependency
+- Limited and smoothed first-person mouse look that does not affect collisions
+- Looping background music whose pitch follows player speed, plus mute control
+- RAII ownership for the window, OpenGL resources, models, textures, and audio
 
 ## Dependencies
 
@@ -28,16 +41,16 @@ dependency cache.
 - `R`: restart after game over
 - Escape: quit
 
-## Build on Windows
+## Build on Windows 10
 
 Install Visual Studio 2022 with the **Desktop development with C++** workload, CMake,
 Git, and Python 3. Install Jinja2 once with `python -m pip install --user Jinja2`.
 From PowerShell in the repository root:
 
 ```powershell
-cmake -S . -B build
-cmake --build build --config Release
-./build/Release/runner_game.exe
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Debug
+./build/Debug/runner_game.exe
 ```
 
 If you use the single-config Ninja generator, run `./build/runner_game.exe` instead.
@@ -74,17 +87,33 @@ cmake -S . -B build -DFETCHCONTENT_FULLY_DISCONNECTED_FRIENDLY=ON
 
 Delete `deps/` only when a complete dependency download is intentionally required.
 
+## Changing the running-speed formula
+
+The two assignment constants are in `src/core/Config.h`:
+
+```cpp
+static constexpr float speedA = 0.5F;
+static constexpr float speedB = 1.0F;
+```
+
+They are used by `v = a * t * (1 + sin(b * t))`. `speedA` controls the overall
+speed growth scale, while `speedB` controls how often the speed rises and falls.
+Edit the values and rebuild the project; no other source file needs to change.
+
 ## Project layout
 
 ```text
-src/main.cpp          Program entry point
-src/core/             Config, Game, and RAII Window classes
-src/graphics/         Camera, shaders, meshes, textures, and model loading
-src/world/            Player, track, obstacles, coins, decorations, and sky
-src/systems/          Input, audio, spawning, scenery, and collision systems
-src/ui/               Pixel-font overlay rendering
-shaders/              OpenGL world, sky, and UI shaders
-assets/               Runtime models, textures, and audio
-docs/STUDY.md         Explanations of each implemented phase
+src/main.cpp           Program entry point
+src/core/              Config, Game, and RAII Window classes
+src/graphics/          Camera, shaders, meshes, textures, and model loading
+src/world/             Player, track, obstacles, coins, decorations, and sky
+src/systems/           Input, audio, spawning, scenery, and collision systems
+src/ui/                Pixel-font overlay rendering
+shaders/               OpenGL world, sky, and UI shaders
+assets/models/         Holiday OBJ and MTL assets
+assets/textures/       Shared model colormap
+assets/audio/          Background music
+docs/STUDY.md          Explanations of each implemented phase
+CREDITS.md             Asset and third-party library licenses
 ```
 

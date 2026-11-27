@@ -216,7 +216,7 @@ void SpawnManager::maybeSpawnCoinLine(
             firstCoinZ - Config::coinSpacing * static_cast<float>(coinIndex)));
 
         // This final geometry check protects the invariant even if dimensions or
-        // spacing settings change in a later phase.
+        // spacing settings are changed.
         if (!overlapsAnyObstacle(coin->getBounds()))
         {
             coins_.push_back(std::move(coin));
