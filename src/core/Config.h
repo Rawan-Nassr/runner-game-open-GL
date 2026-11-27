@@ -6,7 +6,7 @@ struct Config final
 {
     static constexpr int windowWidth = 1280;
     static constexpr int windowHeight = 720;
-    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 9";
+    static constexpr const char* windowTitle = "Three-Lane Runner - Phase 11";
 
     static constexpr int laneCount = 3;
     static constexpr float laneWidth = 2.0F;
@@ -82,6 +82,26 @@ struct Config final
     // hiding their creation instead of allowing visible distant popping.
     static constexpr float fogStart = 55.0F;
     static constexpr float fogEnd = 150.0F;
+
+    // The assignment intentionally limits head movement to a small viewing angle.
+    // Sensitivity converts mouse pixels to degrees, while smoothing removes jitter.
+    static constexpr float mouseSensitivity = 0.08F;
+    static constexpr float maxYawDegrees = 20.0F;
+    static constexpr float maxPitchDegrees = 12.0F;
+    static constexpr float mouseSmoothing = 10.0F;
+
+    // Returning toward center keeps the forward route easy to read when the mouse
+    // stops. Disable this option to preserve the last limited head direction.
+    static constexpr bool mouseReturnToCenter = true;
+    static constexpr float mouseReturnSpeed = 1.5F;
+
+    // Changing playback pitch changes both tempo and tone, like speeding up tape.
+    // These limits keep the music readable across the runner's changing speed.
+    static constexpr float musicBasePitch = 0.8F;
+    static constexpr float musicPitchPerSpeed = 0.05F;
+    static constexpr float musicMinPitch = 0.8F;
+    static constexpr float musicMaxPitch = 2.0F;
+    static constexpr float musicVolume = 0.5F;
 
     // Lane indices increase from left to right. Centering the index range around
     // zero guarantees that lane 1 is at x = 0 for the required three-lane track.

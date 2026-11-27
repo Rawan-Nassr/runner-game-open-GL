@@ -3,6 +3,7 @@
 #include "core/Window.h"
 #include "graphics/Camera.h"
 #include "graphics/Shader.h"
+#include "systems/AudioManager.h"
 #include "systems/InputHandler.h"
 #include "systems/SceneryManager.h"
 #include "systems/SpawnManager.h"
@@ -37,6 +38,7 @@ private:
     // their resources.
     Window window_;
     InputHandler input_;
+    AudioManager audio_;
     Shader shader_;
     Sky sky_;
     UiRenderer uiRenderer_;

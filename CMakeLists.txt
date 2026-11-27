@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(
     RunnerGame
     VERSION 0.1.0
-    DESCRIPTION "Phase 9 scaffold for a three-lane OpenGL endless runner"
+    DESCRIPTION "Phase 11 scaffold for a three-lane OpenGL endless runner"
     LANGUAGES C CXX
 )
 
@@ -41,6 +41,7 @@ set(_runner_dependency_sentinels
     "${FETCHCONTENT_BASE_DIR}/glad-src/cmake/CMakeLists.txt"
     "${FETCHCONTENT_BASE_DIR}/tinyobjloader-src/CMakeLists.txt"
     "${FETCHCONTENT_BASE_DIR}/stb-src/stb_image.h"
+    "${FETCHCONTENT_BASE_DIR}/miniaudio-src/miniaudio.h"
 )
 
 set(_runner_dependencies_populated TRUE)
@@ -123,12 +124,29 @@ FetchContent_Declare(
     ${_runner_download_options}
 )
 
-FetchContent_MakeAvailable(glfw glm glad tinyobjloader stb)
+# Version 0.11.26 is pinned to keep the single-header audio API reproducible. The
+# unused source subdirectory tells FetchContent to populate the archive without
+# building miniaudio as a separate library because AudioManager owns its one
+# MINIAUDIO_IMPLEMENTATION translation unit.
+FetchContent_Declare(
+    miniaudio
+    URL https://github.com/mackron/miniaudio/archive/refs/tags/0.11.26.zip
+    ${_runner_download_options}
+    SOURCE_SUBDIR _runner_header_only
+)
+
+FetchContent_MakeAvailable(glfw glm glad tinyobjloader stb miniaudio)
 
 # An interface target carries stb's include directory without compiling source.
 # Linking it makes stb_image.h available to the texture implementation.
 add_library(stb_image INTERFACE)
 target_include_directories(stb_image SYSTEM INTERFACE "${stb_SOURCE_DIR}")
+
+add_library(miniaudio_header INTERFACE)
+target_include_directories(
+    miniaudio_header
+    SYSTEM INTERFACE "${miniaudio_SOURCE_DIR}"
+)
 
 # Request exactly the API promised by the application: desktop OpenGL 3.3 core.
 # REPRODUCIBLE keeps the generated loader stable between machines.
@@ -146,6 +164,7 @@ add_executable(runner_game
     src/graphics/Shader.cpp
     src/graphics/Texture.cpp
     src/systems/Collision.cpp
+    src/systems/AudioManager.cpp
     src/systems/InputHandler.cpp
     src/systems/SceneryManager.cpp
     src/systems/SpawnManager.cpp
@@ -166,7 +185,12 @@ target_link_libraries(runner_game PRIVATE
     glad_gl_core_33
     tinyobjloader
     stb_image
+    miniaudio_header
 )
+
+# miniaudio uses platform threads and dynamic library loading on Unix backends.
+find_package(Threads REQUIRED)
+target_link_libraries(runner_game PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
 
 # Warnings are useful teaching feedback, but they are not promoted to errors:
 # third-party and compiler versions can legitimately differ across student PCs.

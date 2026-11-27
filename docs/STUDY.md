@@ -7,13 +7,15 @@ smooth left and right lane switching. Phase 5 adds jumping and sliding. Phase 6 
 obstacle spawning and overlap detection for debugging. Phase 7 adds collectible coin
 lines and a coin total. Phase 8 adds winter scenery, textured OBJ models, sky, and
 fog. Phase 9 turns obstacle overlap into a game-over state and supports restarting
-the run without recreating the rendering resources.
+the run without recreating the rendering resources. Phase 10 adds limited mouse
+look, and Phase 11 adds background music whose pitch follows player speed.
 
 ## Why these libraries?
 
 - **GLFW** creates the native window, OpenGL context, and delivers input events.
 - **glad** loads OpenGL function pointers for the requested OpenGL 3.3 core API.
 - **GLM** provides the vectors and matrices used by the camera and track.
+- **miniaudio** provides cross-platform music decoding and playback from one header.
 
 `FetchContent` downloads these dependencies during CMake configuration. Version tags
 are pinned so everyone on the team builds against the same library versions.
@@ -287,4 +289,32 @@ The built-in pixel font stores each 5-by-7 character as seven five-bit rows. Eve
 set bit becomes a small quad made from two triangles. Because both the glyph data
 and geometry construction are in the program, the overlay needs no font files or
 additional text-rendering library.
+
+## Phase 10 limited mouse look
+
+GLFW reports cursor positions through a callback. Subtracting the previous position
+from the new position produces a mouse delta: how far the mouse moved since the last
+event. The first callback only establishes a reference position, because treating it
+as movement would cause a large initial camera jump.
+
+Yaw turns the view left or right around the vertical axis. Pitch turns it upward or
+downward. Mouse deltas change target yaw and pitch offsets, which are clamped to the
+small assignment limits before the camera smoothly approaches them. The offsets
+only alter the view direction; the player's lane, position, bounds, and collision
+tests remain unchanged. Optional recentering gradually returns the target offsets to
+zero while the mouse is still.
+
+## Phase 11 speed-responsive music
+
+Digital audio is stored as samples measured at a sample rate, such as 48,000 sample
+frames per second. Playback pitch changes how quickly those samples are consumed.
+A pitch of `2.0` reads them about twice as quickly, raising the tone and shortening
+the musical timing, similar to speeding up a tape. The runner maps player speed to a
+bounded target pitch and smooths changes so small frame-to-frame speed differences
+do not produce audible jitter.
+
+`AudioManager` owns the miniaudio engine, music sound, and generated fallback data.
+Keeping audio in one RAII class guarantees reverse-order cleanup, isolates missing
+hardware or file failures from gameplay, and keeps Game focused on coordinating
+state changes such as pause, restart, pitch updates, and mute input.
 

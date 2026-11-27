@@ -46,6 +46,7 @@ const char* playerStateName(const PlayerState state)
 Game::Game()
     : window_(Config::windowWidth, Config::windowHeight, Config::windowTitle),
       input_(window_),
+      audio_(),
       shader_("shaders/basic.vert", "shaders/basic.frag"),
       sky_(),
       uiRenderer_(),
@@ -91,6 +92,13 @@ void Game::run()
         // integrating one very large distance jump when rendering resumes.
         const float deltaTime = std::min(frameDuration.count(), 0.05F);
         previousFrameTime = currentFrameTime;
+
+        // Muting is available in both states and does not alter playback position,
+        // player movement, collision state, or any other gameplay value.
+        if (input_.wasKeyPressed(GLFW_KEY_M))
+        {
+            audio_.toggleMute();
+        }
 
         if (state_ == GameState::Playing)
         {
@@ -217,6 +225,9 @@ void Game::handlePlayingInput()
 void Game::updatePlaying(const float deltaTime)
 {
     player_.update(deltaTime);
+    audio_.setSpeedFactor(player_.getSpeed());
+    audio_.update(deltaTime);
+
     const glm::vec3 playerPosition = player_.getPosition();
     camera_.setPosition(glm::vec3(
         playerPosition.x,
@@ -224,6 +235,10 @@ void Game::updatePlaying(const float deltaTime)
         playerPosition.z));
     camera_.updateRoll(
         player_.getLaneChangeDirection() * 2.0F,
+        deltaTime);
+    camera_.updateLook(
+        input_.getMouseDeltaX(),
+        input_.getMouseDeltaY(),
         deltaTime);
 
     spawnManager_.update(playerPosition.z, deltaTime);
@@ -272,6 +287,7 @@ void Game::enterGameOver()
     // That makes the console line a one-time transition effect rather than output
     // that repeats on every frozen frame.
     state_ = GameState::GameOver;
+    audio_.pause();
 
     std::ostringstream consoleMessage;
     consoleMessage << std::fixed << std::setprecision(2)
@@ -291,10 +307,12 @@ void Game::restart()
     player_.reset();
     spawnManager_.reset();
     sceneryManager_.reset();
+    input_.resetMouseTracking();
     camera_.reset(glm::vec3(
         Config::laneCenterX(1),
         Config::cameraEyeHeight,
         0.0F));
+    audio_.restart();
     state_ = GameState::Playing;
 }
 
