@@ -270,3 +270,21 @@ class remains responsible for its own state. It also preserves shared models,
 shaders, and GPU meshes while clearing dynamic obstacles, coins, and decorations,
 so a restart has no leftover objects and does not reload assets.
 
+## Phase 9 screen-space UI
+
+An orthographic projection maps UI coordinates directly to framebuffer pixels. It
+does not apply perspective, so a letter at the top-left keeps the same screen shape
+regardless of the 3D camera. The projection is rebuilt when the framebuffer size
+changes, and the text scale is derived from its height so the overlay remains
+readable at different window sizes.
+
+Alpha blending combines a source color with the color already on screen. The
+game-over panel uses partial alpha, which darkens the frozen scene without hiding it
+completely. UI rendering disables depth testing because the overlay must appear in
+front of the 3D scene, then restores depth testing for the next frame.
+
+The built-in pixel font stores each 5-by-7 character as seven five-bit rows. Every
+set bit becomes a small quad made from two triangles. Because both the glyph data
+and geometry construction are in the program, the overlay needs no font files or
+additional text-rendering library.
+

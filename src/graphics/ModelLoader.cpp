@@ -66,6 +66,12 @@ std::filesystem::path resolveTexturePath(
     }
     return {};
 }
+
+std::filesystem::path sharedColormapPath()
+{
+    const std::filesystem::path path("assets/textures/colormap.png");
+    return std::filesystem::exists(path) ? path : std::filesystem::path{};
+}
 } // namespace
 
 Model::Model(
@@ -117,18 +123,28 @@ std::shared_ptr<Model> ModelLoader::load(
 {
     if (!std::filesystem::exists(objPath))
     {
-        std::cerr << "Error: OBJ model file is missing: " << objPath.string()
-                  << '\n';
+        // A missing optional decoration must not prevent the runner from starting.
+        // The scenery manager simply omits a model when this loader returns null.
+        std::cerr << "Warning: OBJ model file is missing: " << objPath.string()
+                  << "; skipping this model.\n";
         return nullptr;
     }
 
     const std::filesystem::path materialPath = referencedMaterialPath(objPath);
     const bool materialExists =
         !materialPath.empty() && std::filesystem::exists(materialPath);
+    const std::filesystem::path sharedColormap = sharedColormapPath();
     if (!materialExists)
     {
-        std::cerr << "Warning: material file is missing for " << objPath.string()
-                  << "; using fallback color.\n";
+        std::cerr << "Warning: material file is missing for " << objPath.string();
+        if (!sharedColormap.empty())
+        {
+            std::cerr << "; using assets/textures/colormap.png.\n";
+        }
+        else
+        {
+            std::cerr << "; using fallback color.\n";
+        }
     }
 
     tinyobj::ObjReaderConfig config;
@@ -267,33 +283,42 @@ std::shared_ptr<Model> ModelLoader::load(
         return nullptr;
     }
 
-    std::unique_ptr<Texture> texture;
+    std::filesystem::path texturePath;
     if (materialExists && !reader.GetMaterials().empty())
     {
         const std::string& textureName =
             reader.GetMaterials().front().diffuse_texname;
         if (!textureName.empty())
         {
-            const std::filesystem::path texturePath =
-                resolveTexturePath(materialPath, textureName);
-            if (!texturePath.empty())
-            {
-                try
-                {
-                    texture = std::make_unique<Texture>(texturePath.string(), true);
-                }
-                catch (const std::exception&)
-                {
-                    std::cerr << "Warning: using fallback color for "
-                              << objPath.string() << '\n';
-                }
-            }
-            else
-            {
-                std::cerr << "Warning: texture is missing for " << objPath.string()
-                          << "; using fallback color.\n";
-            }
+            texturePath = resolveTexturePath(materialPath, textureName);
         }
+    }
+
+    // The Holiday Kit models use the same colormap and retain their UVs even when
+    // individual MTL files are absent. Applying the shared image keeps those models
+    // textured instead of reducing them to one fallback color.
+    if (texturePath.empty())
+    {
+        texturePath = sharedColormap;
+    }
+
+    std::unique_ptr<Texture> texture;
+    if (!texturePath.empty())
+    {
+        try
+        {
+            texture = std::make_unique<Texture>(texturePath.string(), true);
+        }
+        catch (const std::exception&)
+        {
+            std::cerr << "Warning: using fallback color for "
+                      << objPath.string() << '\n';
+        }
+    }
+    else
+    {
+        std::cerr << "Warning: no usable texture exists for " << objPath.string()
+                  << "; using fallback color.\n";
     }
 
     const Bounds centeredBounds{

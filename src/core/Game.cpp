@@ -48,6 +48,7 @@ Game::Game()
       input_(window_),
       shader_("shaders/basic.vert", "shaders/basic.frag"),
       sky_(),
+      uiRenderer_(),
       player_(),
       camera_(glm::vec3(
           Config::laneCenterX(1),
@@ -115,6 +116,14 @@ void Game::run()
             titleUpdateTimer = 0.0F;
         }
 
+        // GameOver owns its title on every frame. Keeping this outside the timed
+        // Playing-title branch prevents any delayed status update from replacing
+        // the restart prompt after a collision.
+        if (state_ == GameState::GameOver)
+        {
+            updateGameOverTitle();
+        }
+
         // State changes affect updates, not rendering. A game-over frame therefore
         // continues drawing the exact player, camera, obstacles, coins, and scenery
         // that were visible at the collision moment.
@@ -144,6 +153,21 @@ void Game::run()
         track_.draw(shader_, player_.getDistance());
         spawnManager_.draw(shader_);
         sceneryManager_.draw(shader_);
+
+        if (state_ == GameState::GameOver)
+        {
+            uiRenderer_.drawGameOver(
+                player_.getCoinCount(),
+                window_.framebufferWidth(),
+                window_.framebufferHeight());
+        }
+        else
+        {
+            uiRenderer_.drawPlaying(
+                player_.getCoinCount(),
+                window_.framebufferWidth(),
+                window_.framebufferHeight());
+        }
 
         window_.swapBuffers();
     }
@@ -252,17 +276,12 @@ void Game::enterGameOver()
     std::ostringstream consoleMessage;
     consoleMessage << std::fixed << std::setprecision(2)
                    << "Game Over. Coins collected: " << player_.getCoinCount()
-                   << ". Distance: " << player_.getDistance()
-                   << ". Elapsed time: " << player_.getElapsedTime() << " seconds.";
-    std::cout << consoleMessage.str() << '\n';
+                   << " | Distance: " << player_.getDistance()
+                   << " | Time: " << player_.getElapsedTime();
 
-    std::ostringstream title;
-    title << std::fixed << std::setprecision(2)
-          << "GAME OVER - Coins: " << player_.getCoinCount()
-          << " - Distance: " << player_.getDistance()
-          << " - Time: " << player_.getElapsedTime() << " s"
-          << " - Press R to restart or ESC to quit";
-    window_.setTitle(title.str());
+    // std::endl flushes immediately, so the one transition message is visible even
+    // if the window is closed before the standard output buffer fills.
+    std::cout << consoleMessage.str() << std::endl;
 }
 
 void Game::restart()
@@ -292,6 +311,14 @@ void Game::updatePlayingTitle()
           << " | Lane: " << laneName(player_.getCurrentLane())
           << " | State: " << playerStateName(player_.getState())
           << " | Coins: " << player_.getCoinCount();
+    window_.setTitle(title.str());
+}
+
+void Game::updateGameOverTitle()
+{
+    std::ostringstream title;
+    title << "GAME OVER - Coins: " << player_.getCoinCount()
+          << " - Press R to restart or ESC to quit";
     window_.setTitle(title.str());
 }
 
